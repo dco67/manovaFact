@@ -1,0 +1,159 @@
+# Quelles notes contribuent à l’effet ? {#sec-suivis}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+ec <- rbind(ecart_methode("Différée"), ecart_methode("Immédiate"))
+et2 <- sqrt(diag(etude$E) / etude$df * 2 / 40); q <- qt(.975, etude$df)
+uB <- etude$axes$B$uni; uA <- etude$axes$A$uni
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Suivre un effet multivarié note par note, avec la correction de Holm.
+- Distinguer un écart détecté, un écart positif et un écart utile.
+- Lire une région de confiance conjointe et la comparer à des intervalles individuels.
+:::
+
+::: {.callout-important title="Idée centrale"}
+« Détecté », « positif » et « utile » sont trois affirmations différentes. La troisième se juge en points, avec un intervalle.
+:::
+
+Revenez à **Étude guidée**, décochez **Retirer les étudiants qui ont abandonné** et vérifiez que chaque cellule compte 40 étudiants. Les intervalles de ce chapitre utilisent les 160 observations initiales.
+
+Les effets simples du @sec-decomposition ont séparé les contextes. Nous revenons ici aux 160 étudiants et nous séparons les **réponses**. Pour chaque note, nous testons l’interaction entre méthode et rétroaction.
+
+| Réponse | F(1, 156) | p brute | p de Holm | η² partiel |
+|:--|--:|--:|--:|--:|
+| Compréhension | 2,520 | 0,1144 | 0,1144 | 0,0159 |
+| Rédaction | 10,622 | 0,00137 | 0,00274 | 0,0637 |
+
+## Refaire la correction
+
+La correction de Holm [-@holm1979] procède par étapes. Rangez les deux valeurs p par ordre croissant. Comparez d’abord 0,00137 à 0,05/2. Comme le premier test passe ce seuil, comparez ensuite 0,1144 à 0,05. La procédure s’arrête au premier non-rejet. Pour rapporter les p ajustées, multipliez ici la plus petite par deux et assurez-vous que la suivante ne descend pas sous la première valeur ajustée.
+
+## Donner une échelle à l’effet
+
+En rédaction, le rapport 1 177,225 / (1 177,225 + 17 289,750) vaut 0,0637. Le dénominateur réunit la variation de l’interaction et celle de l’erreur. Il exclut les deux effets principaux.
+
+Pour Pillai, l’application donne l’indice multivarié V/s. Ici s = 1, donc cet indice vaut 0,0638. La proximité des deux nombres dans cet exemple ne permet pas de les substituer l’un à l’autre. Pour décider si un écart importe en classe, revenez aux points sur cent.
+
+::: {.callout-note title="✏️ À vous"}
+Un étudiant affirme que seule la rédaction réagit à l’intervention. Réécrivez cette phrase en distinguant ce qui a été détecté de ce qui demeure incertain.
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Après ajustement de Holm, nous avons détecté une interaction en rédaction. Les données sont insuffisantes pour conclure à une interaction en compréhension. Comparer directement les deux interactions demanderait un contraste supplémentaire.
+:::
+
+## Cinq points, est-ce établi ?
+
+Les deux gains observés sous rétroaction immédiate dépassent cinq points. Supposons que le comité exige une conclusion plus forte. Il voudrait que les données écartent également des gains modestes. Relisons les quatre écarts entre méthodes avec leurs intervalles individuels à 95 %.
+
+```{r}
+#| label: fig-intervalles
+#| fig-cap: "Écarts entre exercices et exposé, avec leurs intervalles individuels à 95 %. La ligne grise marque zéro, la ligne orange le gain de cinq points. Chaque segment est calculé séparément avec l’erreur résiduelle du modèle complet."
+#| fig-alt: "Quatre intervalles horizontaux. Ceux de la rétroaction différée contiennent zéro. Celui de la compréhension immédiate contient cinq. Celui de la rédaction immédiate commence juste au-dessus de cinq."
+#| fig-width: 8.6
+#| fig-height: 4
+z <- expand.grid(B = c("Différée", "Immédiate"), note = names(couleurs_note)); z$d <- c(ec)
+z$e <- rep(et2, each = 2); z$inf <- z$d - q * z$e; z$sup <- z$d + q * z$e
+z$nom <- factor(paste(z$B, z$note, sep = " · "), rev(c("Différée · Compréhension", "Différée · Rédaction", "Immédiate · Compréhension", "Immédiate · Rédaction")))
+ggplot(z, aes(d, nom, colour = note)) + geom_vline(xintercept = 0, colour = "#6c7a89", linewidth = .8) + geom_vline(xintercept = 5, colour = orange, linetype = 2, linewidth = .9) +
+  geom_segment(aes(x = inf, xend = sup, yend = nom), linewidth = 1.5) + geom_point(size = 4) +
+  geom_label(aes(label = paste0(sg(d, 2), " [", v(inf, 2), " à ", v(sup, 2), "]")), vjust = -.45, size = 4, fill = "white", linewidth = 0, label.padding = unit(1.2, "mm"), show.legend = FALSE) +
+  scale_colour_manual(values = couleurs_note) + scale_x_continuous(labels = virgule, limits = c(-7, 16)) + labs(x = "Exercices moins exposé (points)", y = NULL) + theme_manuel() + theme(legend.position = "none")
+```
+
+### Trois lectures différentes
+
+Sous rétroaction différée, la compréhension présente un gain estimé à 2,175 points. Son intervalle va de −2,77 à +7,12. Une petite perte et un gain utile restent compatibles avec les données.
+
+Sous rétroaction immédiate, le gain en compréhension vaut 7,80. Son intervalle va de 2,85 à 12,75. Zéro est en dehors de l’intervalle, tandis que cinq est dedans. Nous avons davantage d’arguments pour une amélioration que pour une amélioration dépassant cinq points.
+
+En rédaction sous rétroaction immédiate, l’intervalle va de 5,28 à 14,57. Ce résultat est encourageant. Il serait néanmoins imprudent de sélectionner après examen des quatre intervalles celui qui franchit le repère et de le présenter comme l’unique hypothèse annoncée.
+
+::: {.callout-tip title="Révision du carnet"}
+Écrivez une phrase sur le signe de l’écart et une seconde sur son utilité. Si vous pouvez écrire la première avec confiance sans pouvoir écrire la seconde, expliquez quel repère se trouve encore à l’intérieur de l’intervalle.
+:::
+
+## Pourquoi une ellipse de confiance ?
+
+Revenons au seul contraste entre méthodes sous rétroaction immédiate. Nous voulons maintenant représenter les valeurs plausibles des deux gains **ensemble**. Les estimations sont corrélées. Une région qui respecte cette liaison s’incline dans le sens de leur covariance.
+
+```{r}
+#| label: fig-region
+#| fig-cap: "Région conjointe à 95 % pour le vecteur des écarts sous rétroaction immédiate. La zone verte, en haut à droite, correspond à des gains d’au moins cinq points sur les deux notes."
+#| fig-alt: "Une ellipse inclinée vers la droite, centrée sur 7,8 et 9,9. L’origine est à l’extérieur. Une partie de l’ellipse déborde de la zone verte à gauche et en bas."
+#| fig-width: 7.6
+#| fig-height: 5.4
+S <- etude$E / etude$df * 2 / 40; r2 <- 2 * etude$df / (etude$df - 1) * qf(.95, 2, etude$df - 1)
+u <- seq(0, 2 * pi, length.out = 400); e <- sqrt(r2) * cbind(cos(u), sin(u)) %*% chol(S)
+z <- data.frame(x = ec[2, 1] + e[, 1], y = ec[2, 2] + e[, 2])
+ggplot(z, aes(x, y)) + annotate("rect", xmin = 5, xmax = Inf, ymin = 5, ymax = Inf, fill = "#e3f1e8") +
+  geom_hline(yintercept = 0, colour = "#8a99a8") + geom_vline(xintercept = 0, colour = "#8a99a8") +
+  geom_hline(yintercept = 5, colour = orange, linetype = 2, linewidth = .8) + geom_vline(xintercept = 5, colour = orange, linetype = 2, linewidth = .8) +
+  geom_polygon(fill = bleu, alpha = .16, colour = bleu, linewidth = 1.1) + annotate("point", x = ec[2, 1], y = ec[2, 2], size = 4, colour = bleu) +
+  annotate("text", x = 5.25, y = ec[2, 2] - .95, label = profil(ec[2, ], 2, TRUE), hjust = 0, size = 4.4, fontface = "bold", colour = encre) +
+  annotate("point", x = 0, y = 0, shape = 4, size = 4, stroke = 1.4, colour = encre) + annotate("text", x = .4, y = -.8, label = "aucun écart", hjust = 0, size = 4.2, colour = encre) +
+  scale_x_continuous(labels = virgule, limits = c(-1.5, 16.5)) + scale_y_continuous(labels = virgule, limits = c(-1.5, 17)) + coord_equal() +
+  labs(x = "Écart en compréhension (points)", y = "Écart en rédaction (points)") + theme_manuel()
+```
+
+L’origine (0 | 0) se trouve à l’extérieur. Cela concorde avec le rejet multivarié pour ce contraste. Pourtant, une partie de l’ellipse descend sous cinq en rédaction et une autre passe à gauche de cinq en compréhension. On ne peut donc pas situer toute la région dans la zone souhaitée.
+
+### Deux manières d’exprimer la précision
+
+Les projections de l’ellipse donnent environ [1,59 à 14,01] en compréhension et [4,09 à 15,76] en rédaction. Ces projections sont plus larges que les intervalles individuels de la @fig-intervalles. Elles proviennent d’une région qui protège l’ensemble des directions du profil pour ce contraste.
+
+Il n’y a aucune contradiction à voir la borne individuelle de rédaction au-dessus de cinq et la projection conjointe en dessous. Les garanties demandées diffèrent. Si le comité prévoit dès le départ une décision exigeant que les deux gains dépassent chacun cinq points, il faut formuler cette règle explicitement avant de choisir les tests unilatéraux correspondants.
+
+::: {.callout-tip title="Ne confondez pas les figures"}
+Cette ellipse décrit l’incertitude sur deux écarts moyens. Le nuage du @sec-vecteurs décrit la dispersion des individus. Doubler les effectifs améliore normalement la précision des moyennes sans rendre les étudiants plus semblables.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+**Analyser → MANOVA** affiche les **Suivis univariés de l’effet choisi** (@fig-app-suivis). Les intervalles individuels se trouvent dans **Analyser → Décomposition**, au bas de l’onglet. **Explorer → Géométrie** propose deux sortes d’ellipses : **Dispersion** décrit les étudiants d’une cellule, **Confiance de la moyenne** décrit la précision de son centre. La situation 8 de **Laboratoire → Prédictions** vous demande de juger un écart à la fois détecté et trop petit pour être utile.
+:::
+
+![Les suivis univariés de l’interaction.](../captures/suivis.png){#fig-app-suivis .capture width=78%}
+
+## Laboratoire
+
+Gardez l’étude guidée complète et ouvrez **Analyser → MANOVA**.
+
+1. Choisissez l’effet **Rétroaction**. Pour quelle note l’effet principal est-il détecté après la correction de Holm ?
+2. Pour l’autre note, peut-on écrire que la rétroaction est sans effet ? Revenez au @sec-interactions avant de répondre.
+3. Choisissez l’effet **Méthode**. Pourquoi les deux valeurs p de Holm sont-elles identiques ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+1. Pour la compréhension : F(1, 156) = `r v(uB$F_obs[1], 2)`, p de Holm = `r pval(uB$Holm[1])`. En rédaction, F(1, 156) = `r v(uB$F_obs[2], 3)` et p = `r pval(uB$p[2])`.
+2. Non. La rédaction baisse de 5,55 points sous exposé et monte de 5,30 points avec les exercices. L’effet principal ne voit que leur moyenne, proche de zéro.
+3. La plus petite valeur p, `r pval(uA$p[1])`, est multipliée par deux : `r pval(uA$Holm[1])`. La seconde, `r pval(uA$p[2])`, lui est inférieure. Holm la remonte à la même valeur pour respecter l’ordre des tests.
+:::
+
+::: {.callout-important title="À retenir"}
+- Les suivis univariés aident à localiser un effet. Ils ne remplacent pas le test du profil.
+- Une note non détectée n’est pas une note inchangée.
+- Un intervalle qui exclut zéro parle du sens. Pour l’utilité, il faut le comparer au repère fixé d’avance.
+- Une région conjointe et des intervalles individuels offrent des garanties différentes. On précise laquelle on utilise.
+:::
+
+## Quiz
+
+1. Le repère d’utilité est de cinq points. Un gain est estimé à 1,8 point, avec un intervalle à 95 % de 0,4 à 3,1. Que concluez-vous ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Un gain est détecté, et il est positif. Toutes les valeurs de l’intervalle restent toutefois sous le repère de cinq points.
+:::
+
+2. Deux suivis donnent des valeurs p de 0,03 et 0,04. Combien sont détectés à 5 % après la correction de Holm ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Aucun. La plus petite devient 2 × 0,03 = 0,06. La seconde ne peut pas descendre en dessous, donc elle vaut aussi 0,06.
+:::
+
+3. L’êta carré partiel de l’interaction vaut 0,064 en rédaction. Peut-on dire que l’interaction explique 6,4 % des différences entre étudiants ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Pas exactement. Le dénominateur ne contient que l’interaction et l’erreur. La variation due à la méthode et à la rétroaction en est exclue.
+:::

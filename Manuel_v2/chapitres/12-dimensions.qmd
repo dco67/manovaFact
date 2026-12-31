@@ -1,0 +1,137 @@
+# Approfondissement · Lire une direction {#sec-dimensions}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+angle <- seq(0, 180, .1)
+separation <- function(k) sapply(angle * pi / 180, function(t) { a <- c(cos(t), sin(t)); sum(a * (etude$axes[[k]]$H %*% a)) / sum(a * (etude$E %*% a)) })
+sAB <- separation("A:B"); sB <- separation("B")
+aB <- etude$axes$B
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Expliquer ce que cherche une dimension discriminante.
+- Distinguer un coefficient d’une corrélation de structure.
+- Comprendre pourquoi une note peut recevoir un coefficient de signe inattendu.
+:::
+
+::: {.callout-important title="Idée centrale"}
+Une dimension discriminante est l’angle sous lequel un effet se détache le mieux du bruit. Elle décrit l’effet étudié dans cet échantillon. Elle ne révèle pas une nouvelle aptitude des étudiants.
+:::
+
+## Faire pivoter le regard
+
+Reprenez le nuage du @sec-vecteurs. Imaginez une règle placée sous les points. Projetez chaque point sur cette règle, puis faites-la pivoter. À chaque orientation, la distance entre les centres projetés et la dispersion individuelle changent. Une bonne séparation exige de comparer les deux.
+
+La @fig-rotation fait ce travail pour l’interaction. À chaque angle, elle donne le rapport entre la variation associée à l’effet et la variation résiduelle des scores projetés. Le sommet de la courbe est la racine du @sec-criteres.
+
+```{r}
+#| label: fig-rotation
+#| fig-cap: "Séparation obtenue pour l’interaction selon l’orientation de la règle. À 0°, on ne regarde que la compréhension. À 90°, on ne regarde que la rédaction. Entre 90° et 180°, la compréhension reçoit un poids négatif."
+#| fig-alt: "Une courbe basse à 0 degré, qui descend jusqu’à zéro près de 150 degrés et atteint son sommet à 92 degrés, tout près de la rédaction seule."
+#| fig-width: 8.4
+#| fig-height: 4.4
+i <- which.max(sAB)
+ggplot(data.frame(angle, s = sAB), aes(angle, s)) + geom_area(fill = "#dfeaf5") + geom_line(colour = bleu, linewidth = 1.3) +
+  annotate("segment", x = angle[i], xend = angle[i], y = 0, yend = sAB[i], colour = orange, linetype = 2, linewidth = .8) +
+  annotate("point", x = angle[i], y = sAB[i], size = 4, colour = orange) +
+  annotate("text", x = angle[i] + 4, y = sAB[i] + .003, hjust = 0, label = paste0("sommet à ", v(angle[i], 0), "° · racine de ", v(sAB[i], 4)), size = 4.4, fontface = "bold", colour = orange) +
+  scale_x_continuous(breaks = c(0, 45, 90, 135, 180), labels = c("0°\ncompréhension", "45°\nsomme", "90°\nrédaction", "135°\ndifférence", "180°\ncompréhension")) +
+  scale_y_continuous(labels = virgule, limits = c(0, .076)) + labs(x = "Orientation de la règle", y = "Effet / variation résiduelle") + theme_manuel() + theme(plot.margin = margin(5, 40, 5, 5))
+```
+
+Le nuage du @sec-vecteurs illustre un effet simple. Pour l’interaction, la direction recherchée doit séparer les **différences entre profils**. Dans **Dimensions**, sélectionnez Méthode × Rétroaction. Le premier axe obtenu lors de notre calcul est approximativement le suivant.
+
+$$
+D_1=-0{,}00412\times\text{Compréhension}+0{,}09720\times\text{Rédaction}
+$$
+
+La normalisation de cet axe donne une variance résiduelle unitaire. En projetant le contraste du @sec-matrices, on obtient environ −0,00412 × 5,625 + 0,09720 × 10,850 = 1,03. Renverser l’axe donne −1,03 et laisse le test inchangé.
+
+## Coefficient ou corrélation ?
+
+Le coefficient indique comment une note entre dans la combinaison lorsque l’autre est maintenue fixe. Une corrélation de structure indique comment cette note varie avec le score résultant. Une note faiblement pondérée peut être liée au score parce qu’elle est corrélée à l’autre note.
+
+Dans **Géométrie**, les flèches représentent des contributions à poids égaux. En présence de déséquilibre, lisez l’avertissement avant de rapprocher ces contributions d’un axe calculé en type II.
+
+::: {.callout-note title="✏️ À vous"}
+Remplacez les coefficients de $D_1$ par leurs opposés. Que deviennent la variance des scores, leurs corrélations avec les notes et la trace de Pillai ?
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+La variance et Pillai restent inchangés. Toutes les corrélations de structure avec l’axe changent de signe. L’orientation est conventionnelle.
+:::
+
+## D’où vient la direction discriminante ?
+
+La différence de différences en compréhension vaut 5,625 points. Pourquoi son coefficient sur l’axe est-il légèrement négatif ? Pour répondre, examinons ce que permet déjà de prévoir la rédaction.
+
+### Retirer une composante commune
+
+Dans les résidus, la pente de la prédiction linéaire de la compréhension à partir de la rédaction vaut covariance / variance de rédaction. Les chiffres du @sec-covariances donnent 61,43 / 110,83, soit environ 0,554.
+
+Si l’on applique cette pente aux 10,85 points de l’interaction en rédaction, on obtient environ 6,01 points de compréhension. Le contraste observé en compréhension, 5,625, est légèrement inférieur à cette valeur. Une fois la variation commune prise en compte, la contribution propre de la compréhension à la direction optimale est donc légèrement négative.
+
+### Lire les deux colonnes ensemble
+
+| Réponse | Coefficient de $D_1$ | Corrélation résiduelle avec $D_1$ |
+|:--|--:|--:|
+| Compréhension | −0,00412 | +0,487 |
+| Rédaction | +0,09720 | +0,999 |
+
+Le coefficient de compréhension est négatif alors que sa corrélation avec l’axe est positive. Celle-ci s’explique en grande partie par la liaison de la compréhension avec la rédaction. Le coefficient et la corrélation répondent chacun à une question différente.
+
+### Une limite importante
+
+La direction a été choisie à partir de cet échantillon pour faire ressortir l’effet étudié. Si vous voulez en faire une nouvelle échelle de rendement scolaire, il faudra vérifier sa stabilité sur d’autres étudiants. Une pondération efficace pour séparer ces quatre profils peut être peu pertinente pour noter une copie.
+
+::: {.callout-tip title="Contrôle d’unités"}
+Si la rédaction passe de 100 à 20, multipliez son coefficient par cinq pour conserver les mêmes scores. Cette dépendance aux unités explique pourquoi la taille brute des coefficients ne suffit pas à classer les VD.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+**Analyser → Dimensions** affiche la racine, sa part et la corrélation canonique. Avec une seule dimension, la part vaut toujours 100 %. La corrélation canonique ramène la racine entre 0 et 1 : `r v(sqrt(etude$axes[["A:B"]]$lambda / (1 + etude$axes[["A:B"]]$lambda)))` ici. Viennent ensuite la position des étudiants et des quatre centres sur l’axe (@fig-app-dim). La carte **Coefficients et structure** donne les poids et les corrélations de structure du tableau précédent. Dans **Explorer → Géométrie**, la case **Axes discriminants** trace la direction sur le nuage. La situation 9 de **Laboratoire → Prédictions** vous fait chercher une direction à la main.
+:::
+
+![Les scores sur la dimension de l’interaction. Les losanges marquent les centres. Le recouvrement des points rappelle que l’effet est modeste.](../captures/dimensions.png){#fig-app-dim .capture width=56%}
+
+## Laboratoire
+
+Gardez l’étude guidée dans **Analyser → Dimensions** et choisissez l’effet **Rétroaction**.
+
+1. Relevez les poids et les corrélations de structure des deux notes.
+2. La rédaction est presque sans corrélation avec la dimension. Pourquoi reçoit-elle tout de même un poids ?
+3. Que perdrait-on à tester la rétroaction avec la compréhension seule ? Comparez les rapports entre effet et variation résiduelle.
+
+::: {.callout-tip collapse="true" title="Réponse"}
+1. Compréhension : poids `r v(aB$a[1, 1])`, corrélation `r v(aB$structure[1, 1])`. Rédaction : poids `r sg(aB$a[2, 1])`, corrélation `r sg(aB$structure[2, 1])`. Si l’app affiche les signes contraires partout, l’axe est simplement renversé.
+2. En moyenne, la rétroaction ne change guère que la compréhension. Mais une partie des différences de compréhension entre étudiants accompagne leurs différences en rédaction. En retranchant cette part, on réduit le bruit sans toucher à l’effet. La rédaction sert ici à nettoyer la mesure.
+3. Avec la compréhension seule, le rapport vaut `r v(sB[1], 4)`. Avec la meilleure combinaison, il atteint `r v(max(sB), 4)`.
+:::
+
+::: {.callout-important title="À retenir"}
+- La meilleure direction dépend à la fois de l’écart entre les centres et de la dispersion des étudiants.
+- Un coefficient dit comment une note entre dans la combinaison. Une corrélation de structure dit à quel point elle ressemble au score obtenu.
+- Le signe d’un axe est arbitraire. On interprète les signes les uns par rapport aux autres.
+- Une direction trouvée dans un échantillon doit être vérifiée dans un autre.
+:::
+
+## Quiz
+
+1. Deux logiciels donnent les mêmes coefficients avec des signes contraires. Lequel a raison ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Les deux. Ils ont orienté l’axe dans des sens opposés. Les racines, les tests et les distances sont identiques.
+:::
+
+2. Une étude mesure deux notes et compare quatre méthodes. Combien de dimensions l’effet de la méthode peut-il avoir ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Deux. Quatre méthodes donnent trois degrés de liberté, mais il n’y a que deux notes.
+:::
+
+3. La rédaction a le plus grand coefficient. Peut-on en déduire qu’elle est la note la plus importante ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Pas à partir de ce seul nombre. Le coefficient dépend des unités et de la corrélation entre les notes. On le lit avec la corrélation de structure et avec les écarts en points.
+:::

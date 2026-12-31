@@ -1,0 +1,138 @@
+# Quand les postulats sont fragiles {#sec-postulats}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+cas7 <- c(petites = "Petites cellules plus dispersées", grandes = "Grandes cellules plus dispersées", egales = "Covariances égales")
+r250 <- lapply(names(cas7), function(k) taux(repeter(c(2, 2), 20, 250, desequilibre = .5, covariances = k)[, "A"]))
+r2000 <- lapply(names(cas7), function(k) taux(repeter(c(2, 2), 20, 2000, desequilibre = .5, covariances = k)[, "A"]))
+asym <- taux(repeter(c(2, 2), 20, 250, desequilibre = .5, covariances = "petites", distribution = "asymetrique")[, "A"])
+formes <- lapply(c("normale", "asymetrique", "extremes"), function(f) taux(repeter(c(2, 2), 20, 250, distribution = f)[, "A"]))
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Reconnaître les postulats qui se vérifient dans les données et ceux qui dépendent de la collecte.
+- Lire le M de Box sans lui faire dire que les covariances sont égales.
+- Expliquer pourquoi des cellules de tailles inégales rendent le test plus fragile.
+:::
+
+::: {.callout-important title="Idée centrale"}
+Le postulat le plus important, l’indépendance, ne se voit sur aucun graphique. Pour les autres, des cellules de même taille sont une bonne protection.
+:::
+
+## Partir du recrutement
+
+Supposons que chaque combinaison pédagogique soit confiée à une seule classe. Les étudiants partagent un enseignant et un environnement. Avec quatre classes, on ne peut plus séparer proprement l’effet de la classe de celui de la condition. Aucun graphique des notes ne résout cette difficulté. Vérifiez d’abord comment les personnes ont été recrutées et assignées.
+
+Notre exercice suppose des étudiants indépendants. Dans **Explorer → Postulats**, examinez le graphique des distances : une courbure ou quelques points isolés demandent une vérification. Passez ensuite dans **Explorer → Géométrie** et cochez **Observations** pour voir la forme des nuages et leur dispersion dans plusieurs directions. Une paire de notes peut être inhabituelle même lorsque chaque note prise séparément paraît ordinaire.
+
+## Lire le M de Box
+
+Le test de Box [-@box1949] compare les matrices de covariance des cellules. Ici, M = 10,72 et p = 0,3137. Au seuil prudent de 0,001 adopté dans l’application, nous n’avons pas détecté d’hétérogénéité. Des différences peuvent encore exister.
+
+Avec p variables et au plus p personnes dans une cellule, le centrage laisse trop peu de dimensions pour estimer une matrice inversible. Avec davantage de personnes, une note constante ou deux colonnes parfaitement liées peuvent encore rendre la matrice singulière. Enfin, une approximation fragile appelle une réserve même lorsque le calcul aboutit.
+
+## Expérience sur les fausses alertes
+
+Dans **Laboratoire → Missions et démonstration**, chargez la mission 5. Aucun effet n’a été introduit. Les petites cellules ont un écart type deux fois plus grand. Les grandes cellules pèsent davantage dans l’estimation commune de l’erreur. Cette estimation peut sous-évaluer l’incertitude du contraste.
+
+::: {.callout-note title="✏️ À vous"}
+Lancez 250 répétitions, graine 2026. Relevez le taux de rejet pour A. Inversez la relation entre taille et dispersion puis rétablissez des covariances égales. Quel réglage rend le test trop permissif ? Recommencez avec des données asymétriques en maintenant les autres réglages fixes.
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Les petites cellules plus dispersées rendent le test trop permissif. Dans le cas inverse, il ne rejette presque plus.
+
+```{r}
+tableau(data.frame(Réglage = unname(cas7), `250 répétitions` = sapply(r250, function(t) pct(t$p)), `2 000 répétitions` = sapply(r2000, function(t) pct(t$p, 2)), check.names = FALSE), "lrr")
+```
+
+Avec des données asymétriques et de petites cellules plus dispersées, le taux est de `r pct(asym$p)` sur 250 répétitions. Le problème vient surtout de la rencontre entre des effectifs inégaux et des dispersions inégales. Les pourcentages observés varient avec les tirages.
+:::
+
+## Un diagnostic se fait cellule par cellule
+
+Prenons les quatre écarts types de chaque réponse. L’écart type le plus élevé en compréhension se trouve dans le groupe des exercices avec rétroaction différée. En rédaction, il se trouve dans l’autre groupe d’exercices.
+
+| Méthode | Rétroaction | Compréhension | Rédaction |
+|:--|:--|--:|--:|
+| Exposé | Différée | 11,01 | 9,37 |
+| Exercices | Différée | 12,73 | 10,38 |
+| Exposé | Immédiate | 9,74 | 10,40 |
+| Exercices | Immédiate | 11,14 | 11,82 |
+
+Ces écarts types ne suffisent pas à vérifier l’égalité des matrices. Dessinez deux nuages de même largeur et de même hauteur, le premier orienté vers le haut, le second vers le bas. Les deux variances peuvent rester les mêmes alors que la covariance change de signe. Le M de Box tient compte de cette composante supplémentaire (@fig-memes-variances).
+
+```{r}
+#| label: fig-memes-variances
+#| fig-cap: "Deux groupes fictifs. Les écarts types de chaque note sont identiques. Seule la covariance change de signe."
+#| fig-alt: "À gauche, un nuage qui monte vers la droite. À droite, un nuage de mêmes dimensions qui descend vers la droite."
+#| fig-width: 8.4
+#| fig-height: 4.1
+set.seed(12)
+e <- scale(matrix(rnorm(160), 80)); e[, 2] <- scale(resid(lm(e[, 2] ~ e[, 1]))); y <- .7 * e[, 1] + sqrt(1 - .49) * e[, 2]
+z <- rbind(data.frame(x = 10 * e[, 1] + 65, y = 10 * y + 65, cas = "Groupe 1 · covariance +70"), data.frame(x = 10 * e[, 1] + 65, y = -10 * y + 65, cas = "Groupe 2 · covariance −70"))
+ggplot(z, aes(x, y, colour = cas)) + geom_point(size = 2.2, alpha = .75) + facet_wrap(~cas) + coord_equal() +
+  scale_colour_manual(values = c(bleu, orange)) + labs(x = "Note 1 (écart type 10)", y = "Note 2 (écart type 10)") + theme_manuel() + theme(legend.position = "none")
+```
+
+### Que faire avec un point éloigné ?
+
+Supposons qu’une note de rédaction de 9 soit isolée parmi des notes proches de 65. Revenez à la copie, au barème et à la saisie. Un 90 mal transcrit doit être corrigé et la correction documentée. Une copie effectivement notée 9 reste une observation informative si elle satisfait les critères d’inclusion.
+
+Calculez ensuite l’analyse avec et sans ce point à titre de sensibilité. Consignez les deux vecteurs d’écarts, leurs intervalles et l’influence sur la décision. Si une conclusion repose sur cette seule copie, cette fragilité mérite une phrase dans le rapport. La suppression automatique des observations qui gênent le résultat changerait la population étudiée.
+
+::: {.callout-tip title="Expérience contrôlée"}
+En simulation, gardez la graine, les amplitudes et les effectifs. Passez de la distribution normale aux valeurs extrêmes. Le générateur rend environ 5 % des profils plus dispersés, puis ajuste l’échelle globale. Notez si votre premier tirage contient un point inhabituel. Recommencez avant de conclure sur le comportement habituel de la procédure.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+**Explorer → Postulats** réunit le M de Box et le graphique des distances (@fig-app-postulats). Si une cellule est trop petite ou si sa matrice est singulière, l’app le dit au lieu d’afficher un résultat.
+:::
+
+![Les diagnostics de l’étude guidée. Quelques points s’écartent de la droite en haut à droite.](../captures/postulats.png){#fig-app-postulats .capture width=76%}
+
+## Laboratoire
+
+Nous gardons cette fois des cellules de même taille et nous changeons la forme des distributions. Choisissez **Simulation** : deux facteurs à deux modalités, 2 VD, 20 observations par cellule, graine 2026, corrélation de 0,30, déséquilibre de 0, covariances égales et amplitudes nulles.
+
+1. Dans **Laboratoire → Population et puissance**, répétez le plan 250 fois avec la distribution **Normale**, puis **Asymétrique**, puis **Avec valeurs extrêmes**. Relevez le taux pour A et son intervalle.
+2. Un de ces taux s’éloigne-t-il clairement de 5 % ?
+3. Comparez avec le premier résultat de l’expérience sur les fausses alertes. Quel défaut est le plus lourd de conséquences dans ces simulations ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+```{r}
+tableau(data.frame(Distribution = c("Normale", "Asymétrique", "Avec valeurs extrêmes"), Rejets = sapply(formes, function(t) paste(t$n, "sur 250")),
+  Taux = sapply(formes, function(t) pct(t$p)), `Intervalle à 95 %` = sapply(formes, function(t) paste(pct(t$inf), "à", pct(t$sup))), check.names = FALSE), "lrrl")
+```
+
+2. Non. Chaque intervalle contient 5 %.
+3. L’inégalité des dispersions, lorsqu’elle s’ajoute à celle des effectifs : `r pct(r250[[1]]$p)` de fausses alertes. Ces résultats valent pour les réglages essayés. De plus petites cellules ou des distributions plus extrêmes pourraient se comporter autrement.
+:::
+
+::: {.callout-important title="À retenir"}
+- L’indépendance se justifie par la collecte. Aucun test ne la vérifie après coup.
+- Un M de Box non significatif indique qu’aucune hétérogénéité n’a été détectée. Il ne prouve pas l’égalité.
+- Des petites cellules plus dispersées multiplient les fausses alertes. Des grandes cellules plus dispersées rendent le test aveugle.
+- Un point éloigné se vérifie d’abord dans la copie, puis par une analyse avec et sans lui.
+:::
+
+## Quiz
+
+1. Le M de Box donne p = 0,31. Une collègue écrit : « Les matrices de covariance sont égales. » Que corrigez-vous ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+« Aucune hétérogénéité n’a été détectée. » L’absence de rejet ne démontre pas l’égalité.
+:::
+
+2. Une étude compare une cellule de 10 personnes très variables à une cellule de 50 personnes très homogènes. De quel côté le test risque-t-il de se tromper ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Du côté des fausses alertes. L’erreur commune vient surtout du grand groupe homogène. Elle sous-estime l’incertitude de la petite cellule.
+:::
+
+3. Les étudiants d’une même cellule ont travaillé en équipes de quatre et remis une copie commune. Le graphique des distances est parfaitement droit. Peut-on analyser les étudiants comme des unités indépendantes ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Non. Les membres d’une équipe se ressemblent parce qu’ils ont travaillé ensemble. Le graphique ne montre pas cette dépendance. L’unité indépendante est l’équipe.
+:::

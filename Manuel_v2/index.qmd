@@ -1,0 +1,32 @@
+# Bienvenue {.unnumbered}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+```
+
+Une responsable de programme veut remplacer certains exposés par des exercices. Elle dispose de deux notes par étudiant. Les exercices semblent favoriser la compréhension, mais que deviennent les résultats en rédaction ? Avant de voter, une collègue demande à quel moment les étudiants ont reçu leurs commentaires.
+
+Cette question change la décision. Vous allez découvrir pourquoi en analysant les résultats fictifs de `r nrow(donnees)` étudiants. À la fin du manuel, vous adresserez à la responsable une recommandation dont chaque phrase pourra être rattachée à une observation ou à une hypothèse explicite.
+
+## Avant de commencer
+
+Vous devriez savoir lire une moyenne, une variance, une corrélation et le tableau d’une ANOVA à deux facteurs. Les chapitres [-@sec-matrices], [-@sec-criteres] et [-@sec-dimensions] introduisent progressivement les matrices. Les calculs plus longs figurent en annexe.
+
+Ouvrez l’application [**MANOVA factorielle**]({{< meta application >}}){target="_blank"} sur l’étude guidée. Son adresse est <https://shiny.dcstats.org/manovaFact/>. Chaque fois que vous revenez à l’étude après une simulation ou une mission, choisissez **Données → Étude guidée** et vérifiez que les `r nrow(donnees)` étudiants sont présents. Laissez **Retirer les étudiants qui ont abandonné** décoché, sauf pendant les comparaisons du @sec-desequilibre et l’étude de cas B du @sec-cas. Les tableaux du manuel permettent aussi de suivre les calculs sans lancer l’application.
+
+## Trois parcours
+
+- **Interpréter une étude.** Lisez les chapitres [-@sec-pourquoi] à [-@sec-covariances], puis [-@sec-postulats] à [-@sec-suivis], et enfin le @sec-redaction.
+- **Comprendre le calcul.** Ajoutez les chapitres [-@sec-matrices], [-@sec-criteres] et [-@sec-dimensions]. Reconstituez le test de l’interaction à l’@sec-calculs.
+- **Préparer une recherche.** Faites les expériences du @sec-puissance, puis les études de cas du @sec-cas.
+
+::: {.callout-tip title="Carnet de recherche"}
+Avant de regarder les résultats, écrivez ce qui vous convaincrait de modifier l’enseignement. Dans cette étude, nous retiendrons cinq points sur cent comme écart jugé utile. C’est un choix pédagogique préalable. Vous pourrez le discuter.
+:::
+
+## Conventions de ce manuel
+
+Chaque chapitre s’ouvre sur ses objectifs et son idée centrale. Les encadrés **🖥️ Dans l’application** indiquent où retrouver la notion et par quels menus passer. Si un tableau ou un réglage de l’app vous échappe, cliquez sur son bouton **Aide** ou consultez l’@sec-ecrans, qui décrit tous les écrans et montre comment importer vos propres données. Les laboratoires et les quiz ont une réponse repliée : cherchez d’abord, puis dépliez. Dans la version PDF, les réponses suivent directement les questions. Les corrigés des études de cas se trouvent à l’@sec-corriges-ateliers.
+
+Dans les couples de nombres, une barre verticale sépare les deux notes, la compréhension toujours en premier. Le glossaire (@sec-glossaire) rassemble les termes techniques. Les données de l’étude guidée se trouvent dans le fichier `donnees/Etude_guidee.csv`. Pour reproduire les analyses, choisissez de préférence l’étude intégrée à l’application, qui conserve l’ordre des modalités.

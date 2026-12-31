@@ -1,0 +1,171 @@
+# Vingt-sept abandons changent la question {#sec-desequilibre}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+present <- donnees[donnees$Abandon == "Non", ]
+# Écart en rédaction sous rétroaction immédiate et son intervalle individuel à 95 %
+op <- analyser_etude(present, "III"); ei <- op$M[4, 2] - op$M[3, 2]
+ic <- ei + c(-1, 1) * qt(.975, op$df) * sqrt(op$E[2, 2] / op$df * (1 / op$n[3] + 1 / op$n[4]))
+o4 <- analyser(echantillon(c(2, 2), 20, .3, c(B = .8), desequilibre = .6))
+m4 <- marges(o4, "A"); t4 <- comparerTypes(o4)
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Expliquer pourquoi des cellules inégales rendent l’expression « effet de la méthode » ambiguë.
+- Dire quels écarts comparent les types I, II et III.
+- Séparer le choix d’une pondération du problème des abandons.
+:::
+
+::: {.callout-important title="Idée centrale"}
+Quand les cellules sont inégales, plusieurs moyennes peuvent porter le nom d’effet de la méthode. Le type de sommes de carrés indique laquelle on teste. Il ne répare pas les abandons.
+:::
+
+Activez le retrait des abandons dans l’étude guidée. Les effectifs passent de 40 partout à 38 et 25 sous rétroaction différée, puis 34 et 36 sous rétroaction immédiate, dans l’ordre exposé puis exercices. Il reste 133 étudiants.
+
+## Qui reçoit le plus de poids ?
+
+Parmi les étudiants qui font des exercices, 36 sur 61 reçoivent une rétroaction immédiate, contre 34 sur 72 avec l’exposé. Une moyenne brute compare donc des groupes dont la composition diffère. Demandez-vous si cette composition fait partie de votre question.
+
+```{r}
+#| label: fig-composition
+#| fig-cap: "Répartition des rétroactions parmi les 133 étudiants qui restent. Les nombres sont des effectifs."
+#| fig-alt: "Deux barres horizontales. La rétroaction immédiate représente 47 % des exposés et 59 % des exercices."
+#| fig-width: 8.4
+#| fig-height: 2.4
+z <- as.data.frame(table(M = factor(present[["Méthode"]], c("Exercices", "Exposé")), B = factor(present[["Rétroaction"]], c("Immédiate", "Différée"))))
+z$part <- z$Freq / ave(z$Freq, z$M, FUN = sum)
+ggplot(z, aes(part, M, fill = B)) + geom_col(width = .62, colour = "white", linewidth = 1) +
+  geom_text(aes(label = paste0(Freq, " · ", pct(part, 0))), position = position_stack(vjust = .5), colour = "white", fontface = "bold", size = 4.6) +
+  scale_fill_manual(values = c(Différée = "#52708f", Immédiate = vert), breaks = c("Différée", "Immédiate")) + scale_x_continuous(labels = function(x) paste0(100 * x, " %")) +
+  labs(x = "Part des étudiants", y = NULL, fill = "Rétroaction") + theme_manuel() + theme(panel.grid.major.y = element_blank())
+```
+
+| Effet | Type I | Type II | Type III |
+|:--|--:|--:|--:|
+| Méthode | 0,0232 | 0,0358 | 0,0540 |
+| Rétroaction | 0,0306 | 0,0306 | 0,0322 |
+| Interaction | 0,0385 | 0,0385 | 0,0385 |
+
+- **Type I.** La méthode entre en premier. Son test séquentiel lui attribue aussi la variation partagée avec la rétroaction. Inverser l’ordre peut changer le résultat.
+- **Type II.** Pour tester la méthode, on ajuste pour la rétroaction en écartant du calcul de cet effet l’interaction qui le contient. L’idée remonte à @yates1934. Le terme d’erreur vient du modèle complet.
+- **Type III.** Avec les contrastes de l’application, on compare les profils marginaux en donnant le même poids aux deux moments, tout en conservant l’interaction.
+
+Les moyennes ajustées du type II passent de 66,87 à 71,60 en compréhension et de 62,28 à 66,54 en rédaction. L’interaction reste détectée. Examinez les conditions séparément avant de formuler une recommandation.
+
+::: {.callout-note title="✏️ À vous"}
+Un auteur retient le type II parce que 0,0358 est inférieur à 0,05. Comment justifieriez-vous plutôt le choix du test ? Une pondération peut-elle corriger à elle seule des abandons liés à des difficultés scolaires non observées ?
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Pour une comparaison où les deux moments reçoivent le même poids, retenez le type III. Pour un effet commun ajusté dans le modèle additif, explicitez la justification du type II malgré l’interaction. Aucune de ces procédures ne garantit l’absence de biais de sélection.
+:::
+
+## Refaire le calcul des trois écarts
+
+Prenons la rédaction après les abandons. Les quatre moyennes suivantes permettent de comprendre les divergences entre modèles sans commencer par leurs valeurs p.
+
+| Rétroaction | Exposé | Exercices | Écart |
+|:--|--:|--:|--:|
+| Différée | 64,632 (38) | 63,600 (25) | −1,032 |
+| Immédiate | 59,676 (34) | 68,500 (36) | +8,824 |
+
+### A entre en premier
+
+Pour les exercices, la moyenne brute est (25 × 63,6 + 36 × 68,5) / 61, soit 66,49. Pour les exposés, la moyenne brute vaut 62,29. L’écart est proche de 4,20 points. Chaque groupe possède ici sa propre répartition des rétroactions.
+
+### A est ajusté pour B dans le modèle additif
+
+Les deux écarts simples n’ont pas tout à fait la même précision. Sous variance commune, leur variance dépend de $1/n_1+1/n_2$. L’inverse de cette somme donne le poids de précision. On obtient 38 × 25 / 63 = 15,08 pour la rétroaction différée et 34 × 36 / 70 = 17,49 pour l’immédiate.
+
+Après normalisation, les poids sont proches de 46,3 % et 53,7 %. On obtient un écart de 4,26 points. Les moyennes ajustées citées au début de ce chapitre donnent le même écart. Cette formule simple de pondération s’applique à la comparaison présentée ici.
+
+### Les deux contextes reçoivent le même poids
+
+La moyenne des deux écarts, (−1,032 + 8,824)/2, vaut 3,896 points. C’est la composante rédaction du contraste de type III. Les trois estimations sont proches, mais reposent sur des définitions distinctes.
+
+::: {.callout-tip title="Vérification"}
+Refaites les calculs en compréhension. Pour les types II et III, vous devriez obtenir environ 4,74 et 4,52 points. Le test multivarié intègre les deux composantes, leurs variances et leur covariance.
+:::
+
+::: {.callout-note title="Une seule moyenne pour conseiller un enseignant ?"}
+Un enseignant donne toujours une rétroaction immédiate. Quel écart en rédaction décrit le mieux sa situation parmi les étudiants restés dans l’étude ?
+
+Le tableau donne directement l’écart pertinent, soit **+8,824 points** pour les exercices sous rétroaction immédiate. La moyenne à poids égaux de +3,896 points répond à une autre question, celle d’un enseignement qui accorderait autant de place à chaque moment de rétroaction. Ces deux estimations se situent de part et d’autre du seuil de cinq points retenu au début du manuel. Avant de conclure à un avantage utile, il faut examiner l’incertitude autour de l’écart. L’intervalle individuel à 95 % va de `r v(ic[1], 2)` à `r v(ic[2], 2)` points. Il contient le seuil de cinq points : l’avantage est positif, mais son utilité n’est pas établie. Il reste aussi à examiner les conséquences possibles des abandons.
+:::
+
+## Distinguer trois conséquences des abandons
+
+Le retrait de 27 personnes change la composition des cellules, leur taille et les notes à partir desquelles nous calculons les moyennes. Pour isoler ce qui relève du choix de pondération, il faut comparer plusieurs analyses portant sur les mêmes personnes.
+
+### Un petit protocole de comparaison
+
+1. Gardez les 160 étudiants. Relevez le vecteur de l’effet principal de la méthode à poids égaux, soit (+4,9875 | +4,500).
+2. Retirez les abandons en conservant le type III. L’écart devient environ (+4,520 | +3,896). Les poids entre contextes sont restés égaux. Les moyennes des étudiants présents ont changé.
+3. Conservez les 133 étudiants et passez au type II. L’écart devient environ (+4,736 | +4,260). Cette fois, aucun dossier d’étudiant n’a changé entre les deux analyses.
+
+La probabilité de 0,054 en type III reflète aussi la précision du contraste. Même si les moyennes étaient demeurées identiques, réduire les effectifs aurait généralement augmenté l’incertitude. Comparer deux valeurs p sans regarder les estimations ne permet pas de démêler ces mécanismes.
+
+### Que sait-on des absents ?
+
+Sous rétroaction différée, deux étudiants sur 40 quittent le groupe exposé et quinze sur 40 quittent le groupe exercices. Si ces quinze étudiants éprouvaient des difficultés particulières, la moyenne des personnes restantes pourrait être avantageuse pour les exercices. Si leurs motifs étaient indépendants des résultats, le récit serait différent.
+
+Dans ce fichier pédagogique, on peut rétablir les observations. Dans une recherche réelle, il faudrait documenter les motifs, comparer les caractéristiques initiales et examiner la sensibilité des conclusions aux hypothèses sur les notes manquantes.
+
+::: {.callout-tip title="Erreur à éviter"}
+Le retrait simulé des abandons est volontaire. Lors d’une importation ordinaire, une ligne incomplète sur les variables sélectionnées est exclue de l’analyse complète. Vérifiez le décompte affiché et les cellules qui subsistent avant d’interpréter un effet.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+Dans le panneau de gauche, cochez **Retirer les étudiants qui ont abandonné**. **Analyser → MANOVA** affiche alors la carte **Effectifs inégaux · le choix du type** (@fig-app-types). Un menu **Sommes de carrés** apparaît aussi en haut de la page. Il propose les types III et II. Le type I est montré dans la carte pour comparaison.
+:::
+
+![Les valeurs p de Pillai selon les trois types, après les abandons.](../captures/types.png){#fig-app-types .capture width=60%}
+
+## Laboratoire
+
+Notre exemple donne des écarts voisins pour les trois types. La mission **Des effectifs inégaux qui trompent** montre un cas extrême. Chargez-la dans **Laboratoire → Missions et démonstration**. Dans la population, seul B agit.
+
+1. Dans **Explorer → Données**, relevez les effectifs des quatre cellules.
+2. Avec l’effet A, comparez les moyennes brutes et les moyennes à poids égaux de A1 et de A2.
+3. Relevez la valeur p de A pour les types I, II et III. Lequel se trompe, et pourquoi ?
+
+Répondez ensuite à la situation 11 de **Laboratoire → Prédictions**. Elle reprend ce piège avec des nombres ronds.
+
+::: {.callout-tip collapse="true" title="Réponse"}
+```{r}
+tableau(data.frame(Groupe = c("A1", "A2"), `Y1 brute` = v(m4$brut[, 1]), `Y1 à poids égaux` = v(m4$M[, 1]), `Y2 brute` = v(m4$brut[, 2]), `Y2 à poids égaux` = v(m4$M[, 2]), check.names = FALSE), "lrrrr")
+```
+
+1. `r paste(o4$n[1:3], collapse = ", ")` et `r o4$n[4]`. A1 se trouve surtout avec B1, et A2 surtout avec B2.
+
+2. Les moyennes brutes de A1 et de A2 s’écartent d’environ un écart type. À poids égaux, les moyennes sont presque les mêmes.
+3. Type I : p `r pval(t4$p_I[1])`. Types II et III : p = `r pval(t4$p_II[1])` et p = `r pval(t4$p_III[1])`. En type I, A entre en premier dans le modèle et reçoit la variation qu’il partage avec B. La moyenne brute de A2 est élevée parce que A2 contient surtout des observations de B2.
+:::
+
+::: {.callout-important title="À retenir"}
+- Dans un plan équilibré, les trois types donnent le même résultat.
+- Le type I dépend de l’ordre d’entrée. Le type II ajuste pour l’autre facteur sans l’interaction. Pour l’effet principal de la méthode, le type III donne ici le même poids aux deux moments de rétroaction.
+- Le type se choisit selon la question, avant de voir les valeurs p.
+- Le retrait d’étudiants change aussi les moyennes. Il faut chercher pourquoi ils sont partis.
+:::
+
+## Quiz
+
+1. Toutes les cellules contiennent 25 personnes. Quel type de sommes de carrés faut-il choisir ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Le choix n’a pas de conséquence. Dans un plan équilibré, les types I, II et III coïncident.
+:::
+
+2. Un article présente un plan aux effectifs 60, 20, 20 et 60, sans préciser le type utilisé. Que demandez-vous aux auteurs ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Le type de sommes de carrés, l’ordre des facteurs si c’est le type I, et la raison des effectifs inégaux. Avec une telle association entre les facteurs, les résultats peuvent changer beaucoup.
+:::
+
+3. Des étudiants en difficulté ont abandonné surtout dans une condition. Doubler le recrutement règle-t-il le problème ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Non. Si les mêmes étudiants continuent d’abandonner, le biais demeure. L’estimation devient plus précise autour d’une mauvaise cible.
+:::

@@ -1,0 +1,141 @@
+# Ce que les deux notes ont en commun {#sec-covariances}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+R <- cov2cor(etude$E)[1, 2]
+essais <- sapply(c(A0 = 0, A1 = 1), function(a) {
+  s <- echantillon(c(2, 2), 30, .5, c(A = a)); c(residuelle = cov2cor(analyser(s)$E)[1, 2], brute = cor(s$Y)[1, 2]) })
+suite <- sapply(2027:2030, function(g) cov2cor(analyser(echantillon(c(2, 2), 30, .5, graine = g))$E)[1, 2])
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Calculer le résidu d’un étudiant et la contribution de son profil à la covariation.
+- Passer d’une covariance à une corrélation.
+- Distinguer la corrélation des notes brutes de la corrélation à l’intérieur des cellules.
+:::
+
+::: {.callout-important title="Idée centrale"}
+La MANOVA juge l’écart entre les groupes en le comparant à la dispersion à l’intérieur des groupes. Cette dispersion comprend la façon dont les deux notes varient ensemble.
+:::
+
+## Comparer des étudiants dans une même condition
+
+La première ligne du CSV contient les notes 63 et 57. Cet étudiant a suivi un exposé et reçu une rétroaction immédiate. Dans sa cellule, les moyennes sont 67,875 et 59,275. Ses **résidus** valent donc −4,875 et −2,275. Leur produit, environ +11,09, apporte une contribution positive à la covariation.
+
+Une personne au-dessus de la moyenne en compréhension et en dessous en rédaction donnerait un produit négatif. Additionner les produits sur les 160 personnes permet de savoir quelle tendance domine, après prise en compte des quatre conditions.
+
+## Lire la covariance résiduelle
+
+Nous avons estimé quatre centres. Il reste 160 − 4 = 156 degrés de liberté résiduels. Après division des sommes de produits par 156, on obtient la matrice suivante.
+
+| Résidus | Compréhension | Rédaction |
+|:--|--:|--:|
+| Compréhension | 125,57 | 61,43 |
+| Rédaction | 61,43 | 110,83 |
+
+Les variances sont sur la diagonale. La covariance de 61,43 est en points carrés. Pour retrouver une échelle familière, divisez-la par le produit des écarts types, environ 11,21 et 10,53. La corrélation résiduelle vaut environ **0,521**.
+
+Dans leur condition respective, les étudiants qui dépassent la moyenne en compréhension tendent aussi à la dépasser en rédaction. Cette tendance laisse une dispersion importante. Elle ne suffit pas pour expliquer comment une compétence se développerait à partir de l’autre.
+
+::: {.callout-note title="✏️ À vous"}
+Si la rédaction était notée sur 20, que deviendraient sa variance, la covariance et la corrélation ? Vérifiez votre raisonnement en revenant aux produits des résidus.
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Chaque résidu de rédaction est divisé par cinq. Sa variance est divisée par 25, la covariance par cinq. La corrélation reste identique, car l’écart type de rédaction est lui aussi divisé par cinq.
+:::
+
+## Pourquoi recentrer les notes quatre fois ?
+
+Deux étudiants de conditions différentes peuvent avoir exactement 68 en rédaction et pourtant occuper des positions fort différentes. Sous exposé avec commentaires immédiats, 68 dépasse de 8,725 points la moyenne du groupe. Sous exercices avec commentaires immédiats, 68 se situe à 1,20 point sous la moyenne. Les résidus rendent cette distinction visible.
+
+```{r}
+#| label: fig-residus
+#| fig-cap: "Les 160 profils après soustraction du centre de leur propre cellule. Dans les zones ombrées, les deux résidus ont le même signe. Les symboles distinguent les deux moments de rétroaction, les couleurs les deux méthodes. Le point cerclé est l’étudiant de la première ligne du fichier."
+#| fig-alt: "Nuage centré sur zéro, étiré du bas à gauche vers le haut à droite. La majorité des points se trouvent dans les deux quadrants ombrés."
+#| fig-width: 8.2
+#| fig-height: 5.6
+z <- data.frame(x = etude$R[, 1], y = etude$R[, 2], M = etude$g$A, B = etude$g$B)
+ggplot(z, aes(x, y)) + annotate("rect", xmin = c(0, -Inf), xmax = c(Inf, 0), ymin = c(0, -Inf), ymax = c(Inf, 0), fill = "#e9f0f7") +
+  geom_hline(yintercept = 0, colour = "#8a99a8") + geom_vline(xintercept = 0, colour = "#8a99a8") +
+  geom_point(aes(colour = M, shape = B), size = 2.6, alpha = .75) + geom_point(data = z[1, ], shape = 21, size = 6.5, stroke = 1.2, colour = encre) +
+  scale_colour_manual(values = couleurs_methode) + scale_shape_manual(values = c(Différée = 17, Immédiate = 16)) +
+  scale_x_continuous(labels = virgule) + scale_y_continuous(labels = virgule) +
+  labs(x = "Résidu en compréhension", y = "Résidu en rédaction", colour = "Méthode", shape = "Rétroaction") + theme_manuel()
+```
+
+### Une lecture en trois temps
+
+Commencez par les quadrants. En haut à droite et en bas à gauche, les deux résidus ont le même signe. Ailleurs, leurs signes s’opposent. Regardez ensuite les distances. Un point éloigné des deux axes contribue beaucoup plus au produit croisé qu’un point voisin de l’origine. Enfin, cherchez si un symbole occupe une bande très étroite pendant qu’un autre se disperse largement.
+
+Sur les notes brutes, la corrélation vaut 0,539. Après prise en compte des cellules, elle vaut 0,521. Leur proximité est une propriété de cet échantillon. On peut construire des groupes où la corrélation interne est nulle et où les centres s’alignent parfaitement sur une droite croissante. Mélanger les groupes ferait alors apparaître une liaison positive. La @fig-melange en donne un exemple.
+
+```{r}
+#| label: fig-melange
+#| fig-cap: "Quatre groupes fictifs, avant et après recentrage. À l’intérieur de chaque groupe, les deux notes ne sont pas corrélées."
+#| fig-alt: "À gauche, quatre nuages ronds alignés sur une diagonale croissante. À droite, les mêmes points recentrés forment un seul nuage rond."
+#| fig-width: 8.6
+#| fig-height: 4.4
+set.seed(4)
+g <- rep(1:4, each = 30); n <- length(g)
+e <- matrix(rnorm(2 * n), n); e <- e - apply(e, 2, function(x) ave(x, g))       # résidus centrés par groupe
+e[, 2] <- resid(lm(e[, 2] ~ e[, 1] - 1)); e <- scale(e, FALSE) * 4               # corrélation interne nulle
+y <- e + 50 + 6 * g
+z <- rbind(data.frame(x = y[, 1], y = y[, 2], g, cas = "Notes brutes"), data.frame(x = e[, 1], y = e[, 2], g, cas = "Résidus"))
+r <- c(cor(y)[1, 2], cor(e)[1, 2]); noms <- paste0(c("Notes brutes", "Résidus"), " · corrélation ", v(abs(r), 2)); z$cas <- factor(z$cas, labels = noms)
+ggplot(z, aes(x, y, colour = factor(g), shape = factor(g))) + geom_point(size = 2.1, alpha = .8) + facet_wrap(~cas, scales = "free") +
+  scale_colour_manual(values = c(bleu, orange, vert, violet)) + scale_x_continuous(labels = virgule) + scale_y_continuous(labels = virgule) +
+  labs(x = "Note 1", y = "Note 2", colour = "Groupe", shape = "Groupe") + theme_manuel()
+```
+
+::: {.callout-tip title="Manipulation sur papier"}
+Ajoutez dix points de compréhension et dix points de rédaction à tous les membres de la quatrième cellule, sans plafonner les scores pour cet exercice. Son centre se déplace de dix points sur chaque axe. Soustrayez-le à nouveau. Chaque résidu revient à sa valeur initiale. La matrice E reste donc identique alors que les profils et leurs contrastes changent.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+**Explorer → Postulats** affiche les corrélations résiduelles (@fig-app-corr). On y retrouve `r v(R)`. L’app calcule cette valeur après avoir retiré le centre de chaque cellule, comme nous venons de le faire.
+:::
+
+![La corrélation entre les deux notes à l’intérieur des cellules.](../captures/correlations.png){#fig-app-corr .capture width=74%}
+
+## Laboratoire
+
+Choisissez **Simulation**. Réglez deux facteurs à deux modalités, 2 VD, 30 observations par cellule et la graine 2026. Dans **Corrélations**, portez la corrélation résiduelle à 0,50. Dans **Effets simulés**, choisissez **Même direction** et mettez les trois amplitudes à zéro. Ouvrez **Explorer → Postulats**.
+
+1. Relevez la corrélation résiduelle estimée. Pourquoi diffère-t-elle de 0,50 ?
+2. Prédisez ce qu’elle deviendra si l’amplitude de A passe de 0 à 1. Vérifiez.
+3. Remettez A à zéro et cliquez quatre fois sur **Nouvel échantillon**. Entre quelles valeurs la corrélation varie-t-elle ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+1. L’app affiche `r v(essais[1, 1])`. La valeur 0,50 décrit la population. L’échantillon de 120 personnes en donne une estimation.
+2. Elle ne bouge pas : `r v(essais[1, 2])`. L’effet de A déplace les centres, et les résidus sont mesurés par rapport à ces centres. La corrélation des notes brutes, elle, passe de `r v(essais[2, 1])` à `r v(essais[2, 2])`. Vous pouvez la calculer à partir des **Données CSV** exportées.
+3. Les quatre tirages suivants donnent `r paste(v(suite[1:3]), collapse = ", ")` et `r v(suite[4])`.
+:::
+
+::: {.callout-important title="À retenir"}
+- Un résidu compare un étudiant à sa propre cellule.
+- Deux résidus de même signe augmentent la covariance. Deux signes opposés la diminuent.
+- La corrélation ne dépend pas des unités. La covariance en dépend.
+- Déplacer une cellule entière change les moyennes, pas la matrice des résidus.
+:::
+
+## Quiz
+
+1. Une covariance vaut 40. Les écarts types des deux notes valent 8 et 10. Que vaut la corrélation ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+40 / (8 × 10) = 0,50.
+:::
+
+2. Un étudiant a pour résidus (−6 | +4). Quelle est sa contribution à la somme des produits ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+−24. Il est sous le centre de sa cellule pour une note et au-dessus pour l’autre. Sa contribution réduit la liaison positive.
+:::
+
+3. On ajoute cinq points aux deux notes de tous les étudiants d’une même cellule. La corrélation résiduelle change-t-elle ? Et la corrélation des notes brutes ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+La corrélation résiduelle reste la même, puisque le centre se déplace avec les étudiants. La corrélation des notes brutes change en général, parce que les cellules ne sont plus disposées de la même façon.
+:::

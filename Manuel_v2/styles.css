@@ -1,0 +1,20 @@
+:root { --bs-link-color: #166861; }
+main p, main li { line-height: 1.62; }
+body { font-size: 1.08rem; }
+.quarto-cover-image { display: block; float: right; width: min(37%, 18rem); height: auto; margin: .25rem 0 1rem 1.3rem; }
+table { font-variant-numeric: tabular-nums; }
+.capture img, img.capture { border: 1px solid #d0d7de; border-radius: 4px; }
+.callout { border-radius: .4rem; }
+@media (max-width: 600px) {
+  .quarto-cover-image { float: none; width: min(71%, 17rem); margin: .6rem auto 1.15rem; }
+}
+
+/* Texte plus grand, encadrés compris */
+body { font-size: 1.1rem; }
+.callout.callout-style-default .callout-body, .callout.callout-style-default .callout-header { font-size: 1.05rem; }
+figcaption, .table caption, .quarto-float-caption { font-size: 1rem !important; color: #3d4a57 !important; }
+#TOC, .sidebar-navigation { font-size: 1rem; }
+
+/* Lien vers l'application, en haut du menu de gauche */
+.lien-app { display: inline-block; font-size: 1.05rem; font-weight: 600; padding: .45rem .8rem; border-radius: .4rem; background: #166861; color: #fff !important; text-decoration: none; }
+.lien-app:hover, .lien-app:focus { background: #0f4d48; }

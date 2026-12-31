@@ -1,0 +1,146 @@
+# Des moyennes aux vecteurs {#sec-vecteurs}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+d_diff <- ecart_methode("Différée")
+d_imm <- ecart_methode("Immédiate")
+w5 <- (5 - d_diff) / (d_imm - d_diff)      # part immédiate qui donne 5 points
+w0 <- -d_diff[2] / (d_imm - d_diff)[2]     # part immédiate qui annule la rédaction
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Représenter une cellule par un vecteur de moyennes et la situer sur un nuage.
+- Calculer un vecteur d’écarts et le lire une note à la fois.
+- Montrer comment le poids donné à chaque contexte modifie un écart moyen.
+:::
+
+::: {.callout-important title="Idée centrale"}
+Un écart entre deux groupes est un déplacement. Il a une longueur et une direction. Quand on fait la moyenne de plusieurs déplacements, le poids accordé à chacun fait partie de la question.
+:::
+
+Nous écrirons toujours la compréhension en premier et la rédaction en second. Dans la cellule « Exercices avec rétroaction immédiate », le centre du groupe est le vecteur **(75,675 | 69,200)**. Ce couple peut très bien ne correspondre à aucun étudiant.
+
+```{r}
+#| label: fig-nuage
+#| fig-cap: "Rétroaction immédiate. Chaque point représente un étudiant, chaque losange le centre de son groupe. La flèche est le vecteur d’écarts entre les deux méthodes. Des points peuvent se superposer."
+#| fig-alt: "Nuage de 80 étudiants. Le centre des exercices se trouve plus haut et plus à droite que celui des exposés. Une flèche relie les deux centres."
+#| fig-width: 8.2
+#| fig-height: 4.3
+z <- data.frame(M = etude$g$A, B = etude$g$B, x = etude$Y[, 1], y = etude$Y[, 2])[etude$g$B == "Immédiate", ]
+ce <- data.frame(M = c("Exposé", "Exercices"), rbind(m("Exposé", "Immédiate"), m("Exercices", "Immédiate"))); names(ce)[2:3] <- c("x", "y")
+ggplot(z, aes(x, y, colour = M)) + geom_point(aes(shape = M), size = 2.3, alpha = .5) +
+  annotate("segment", x = ce$x[1], y = ce$y[1], xend = ce$x[2] - .8, yend = ce$y[2] - 1.02, colour = encre, linewidth = 1.3, arrow = arrow(length = unit(3.5, "mm"), type = "closed")) +
+  geom_point(data = ce, shape = 23, size = 5.5, aes(fill = M), colour = "white", stroke = 1.2, show.legend = FALSE) +
+  scale_colour_manual(values = couleurs_methode) + scale_fill_manual(values = couleurs_methode) + scale_shape_manual(values = c(Exposé = 16, Exercices = 15)) +
+  labs(x = "Compréhension", y = "Rédaction", colour = "Méthode", shape = "Méthode") + theme_manuel()
+```
+
+## Soustraire deux profils
+
+En soustrayant le centre des exposés de celui des exercices, coordonnée par coordonnée, on obtient un vecteur d’écarts. C’est la flèche de la @fig-nuage. Le premier nombre répond à la question sur la compréhension et le second à celle sur la rédaction.
+
+| Exercices moins exposé | Compréhension | Rédaction |
+|:--|--:|--:|
+| Rétroaction différée | +2,175 | −0,925 |
+| Rétroaction immédiate | +7,800 | +9,925 |
+| Moyenne à poids égaux | +4,9875 | +4,500 |
+
+Avant arrondi, les deux écarts moyens restent sous les cinq points fixés dans notre carnet. Dans la condition immédiate, chacun dépasse ce repère. La décision dépend donc de la population et du contexte auxquels elle s’appliquera.
+
+::: {.callout-note title="✏️ À vous"}
+Une école prévoit une rétroaction immédiate dans trois classes sur quatre. Pondérez les deux lignes par 0,25 et 0,75. Quelle hypothèse faites-vous en transportant ces écarts vers cette école ?
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+En compréhension, 0,25 × 2,175 + 0,75 × 7,80 donne 6,394 points. En rédaction, on obtient 7,213 points. La projection suppose que les écarts propres aux deux contextes se transportent à l’école visée et que les mêmes poids s’appliquent aux deux méthodes.
+:::
+
+## De quelle population parle une moyenne ?
+
+L’établissement hésite entre deux politiques. La première généraliserait les exercices en conservant la répartition actuelle des rétroactions. La seconde modifierait aussi l’organisation du cours pour offrir davantage de commentaires immédiats. Est-il raisonnable de leur attribuer le même gain attendu ?
+
+Notons w la proportion de rétroactions immédiates. Pour comparer les méthodes à répartition identique, appliquons w aux écarts de la condition immédiate et 1 − w à ceux de la condition différée. Il suffit de connaître les deux écarts aux extrémités pour reconstruire toute la progression.
+
+| Part immédiate | Compréhension | Rédaction |
+|:--|--:|--:|
+| 0 % | 2,18 | −0,93 |
+| 25 % | 3,58 | 1,79 |
+| 50 % | 4,99 | 4,50 |
+| 75 % | 6,39 | 7,21 |
+| 100 % | 7,80 | 9,93 |
+
+### Retourner la question
+
+Au lieu de demander le gain pour une organisation donnée, cherchons quelle organisation correspond à un gain estimé de cinq points. En rédaction, partez de −0,925 et ajoutez 10,850 × w. Pour atteindre 5, il faut donc w = 5,925 / 10,850, soit environ 54,6 %. En compréhension, on atteint ce même repère à environ 50,2 %. La @fig-poids-contexte montre les deux calculs d’un seul coup d’œil.
+
+```{r}
+#| label: fig-poids-contexte
+#| fig-cap: "Écart moyen entre exercices et exposé selon la part de rétroactions immédiates. Le trait pointillé marque les cinq points jugés utiles."
+#| fig-alt: "Deux droites croissantes. La compréhension part de 2,2 points et atteint 7,8. La rédaction part de −0,9 et atteint 9,9. Elles franchissent cinq points près de la moitié."
+#| fig-width: 8.2
+#| fig-height: 3.6
+w <- c(0, 1)
+z <- data.frame(w = rep(w, 2), note = rep(names(couleurs_note), each = 2), y = c(rbind(d_diff, d_imm)))
+pt <- data.frame(w = w5, y = 5, note = names(couleurs_note))
+bouts <- data.frame(w = 1, y = d_imm, note = names(couleurs_note))
+ggplot(z, aes(w, y, colour = note)) + geom_hline(yintercept = 0, colour = "#9aa7b3") +
+  geom_hline(yintercept = 5, linetype = 2, colour = orange, linewidth = .8) + geom_line(linewidth = 1.3) + geom_point(data = pt, size = 3.6) +
+  geom_text(data = pt, aes(label = pct(w), hjust = c(1.1, -.1), vjust = c(-.9, 1.7)), size = 4.4, fontface = "bold", show.legend = FALSE) +
+  geom_text(data = bouts, aes(label = note), hjust = -.08, size = 4.4, fontface = "bold", show.legend = FALSE) +
+  scale_colour_manual(values = couleurs_note) + scale_x_continuous(labels = function(x) paste0(100 * x, " %"), breaks = seq(0, 1, .25), limits = c(0, 1.22)) +
+  scale_y_continuous(labels = virgule) + labs(x = "Part de rétroactions immédiates (w)", y = "Écart moyen (points)") + theme_manuel() + theme(legend.position = "none")
+```
+
+Pour satisfaire les deux exigences sur les estimations ponctuelles, on retient la plus élevée des deux proportions. On serait pourtant mal avisé de promettre un résultat dès que l’école annonce 55 %. Les deux écarts employés dans le calcul varient d’un échantillon à l’autre. Le @sec-suivis montrera jusqu’où va cette incertitude.
+
+::: {.callout-tip title="À discuter en équipe"}
+Imaginez que les exercices exigent le double du temps de correction. Le programme peut-il maintenir le même w sous les deux méthodes ? Si la réponse est non, comparez deux politiques complètes en pondérant séparément les moyennes de chaque méthode. La différence obtenue inclura le changement d’organisation.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+**Explorer → Géométrie** place les quatre centres sur le même plan. Cochez **Observations**, puis décochez **Ellipses** et **Vecteurs** pour retrouver un nuage proche de la @fig-nuage, cette fois avec les quatre cellules.
+
+Dans **Explorer → Données**, le tableau **Moyennes marginales de l’effet choisi** donne les moyennes de chaque méthode à poids égaux. Leur différence est la dernière ligne du tableau des écarts : (+4,9875 | +4,500).
+:::
+
+## Laboratoire
+
+Gardez l’**étude guidée** et ouvrez **Explorer → Géométrie**. La section **Vérifier les coordonnées et les contributions** donne les valeurs exactes.
+
+1. Quels sont les deux centres les plus éloignés l’un de l’autre ?
+2. Tracez mentalement la flèche qui va de l’exposé aux exercices, d’abord sous rétroaction différée, puis sous rétroaction immédiate. Pointent-elles dans la même direction ?
+3. Avec quelle part w de rétroactions immédiates l’écart moyen en rédaction serait-il nul ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+1. Les centres 3 et 4, soit l’exposé et les exercices sous rétroaction immédiate. Le vecteur `r profil(d_imm, signe = TRUE)` a une longueur de `r v(sqrt(sum(d_imm^2)), 1)` points.
+2. Non. Sous rétroaction différée, la flèche va vers la droite et descend un peu : `r profil(d_diff, signe = TRUE)`. Sous rétroaction immédiate, elle monte franchement vers la droite. Ce changement de flèche est l’interaction.
+3. Il faut −0,925 + 10,850 × w = 0, donc w = `r pct(w0)`. En dessous de cette part, l’écart moyen estimé en rédaction serait défavorable aux exercices.
+:::
+
+::: {.callout-important title="À retenir"}
+- Un vecteur de moyennes décrit une cellule. Il ne décrit pas forcément un étudiant réel.
+- Un vecteur d’écarts se lit note par note, avec un signe et une unité.
+- Un écart moyen dépend des poids donnés aux contextes. Il faut les annoncer.
+- Quand les flèches diffèrent d’un contexte à l’autre, il y a interaction dans l’échantillon.
+:::
+
+## Quiz
+
+1. Le centre d’un groupe est (75,675 | 69,200). Dans notre fichier, un étudiant peut-il avoir exactement ce profil ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Non. Les notes du fichier sont des nombres entiers. Le centre résume le groupe sans être l’un de ses membres.
+:::
+
+2. L’écart entre deux méthodes est (+5 | 0) dans un contexte et (+5 | 0) dans l’autre. Que devient l’écart moyen si l’on change les poids des contextes ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Rien. Il reste (+5 | 0). La pondération ne modifie l’écart moyen que si les contextes donnent des écarts différents.
+:::
+
+3. Un rapport annonce : « Les exercices font gagner 4,5 points en rédaction. » Quelle information manque pour utiliser ce nombre ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Les poids. Ce gain suppose autant de rétroactions différées qu’immédiates. Avec une rétroaction toujours différée, l’estimation serait de −0,925 point.
+:::

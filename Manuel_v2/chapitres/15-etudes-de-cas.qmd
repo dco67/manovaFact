@@ -1,0 +1,110 @@
+# Études de cas et synthèse {#sec-cas}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Conduire une analyse complète, de la question à la recommandation.
+- Justifier chaque choix : effet, pondération, contraste, effectif.
+- Défendre une conclusion prudente devant un lecteur pressé.
+:::
+
+::: {.callout-important title="Idée centrale"}
+Les quatre cas utilisent les mêmes outils que les chapitres précédents. Ce qui change, c’est la question. Commencez toujours par écrire la décision que quelqu’un doit prendre.
+:::
+
+Rédigez votre réponse à chaque cas avant de consulter l’@sec-corriges-ateliers.
+
+## Cas A · Un comité pressé
+
+Le comité propose de retenir les exercices partout puisque la méthode donne p = 0,008. Rédigez une réponse de quatre phrases. Présentez l’interaction, les écarts en rédaction dans les deux contextes et une limite. Décidez quelle figure projeter à la réunion.
+
+## Cas B · Deux analystes, deux conclusions
+
+Les analystes disposent des mêmes 133 observations après les abandons. L’un annonce un effet de la méthode avec p = 0,0358. L’autre obtient p = 0,0540. Reproduisez les résultats, précisez l’hypothèse de chacun et indiquez ce qu’il faudrait savoir sur les 27 étudiants absents. Proposez un tableau à l’appui.
+
+## Cas C · Concevoir la suite
+
+Ajoutez un troisième facteur, l’horaire. Choisissez deux modalités par facteur et deux VD. Dans la simulation, fixez d’abord toutes les amplitudes à zéro. Conservez la graine, le profil et les effectifs dans votre carnet.
+
+1. Estimez le risque de fausse alerte pour l’interaction triple avec 500 tirages.
+2. Introduisez une interaction triple, sans changer les autres réglages. Décrivez ce qui varie dans la population.
+3. Comparez deux tailles de cellule. Indiquez les intervalles de simulation.
+4. Décomposez l’interaction pour un seul échantillon. Distinguez le verdict de cet échantillon du taux de rejet sur les répétitions.
+
+::: {.callout-tip title="Travail à remettre"}
+Une page de résultats, une figure lisible sans le texte et une courte annexe donnant les paramètres de reproduction. Terminez par une décision et par la donnée supplémentaire qui pourrait vous faire changer d’avis.
+:::
+
+## Cas D · Une analyse à remettre en question
+
+Une école partenaire envisage de financer une plateforme de rétroaction immédiate. Elle dispose d’un budget pour une seule des deux méthodes cette année. Sa priorité est d’améliorer la rédaction. Elle ne souhaite pas diminuer la compréhension. La direction vous remet les résultats complets de l’étude fictive.
+
+### Travail individuel
+
+Avant de calculer, précisez ce que l’école pourrait changer. Elle choisit **le moment des commentaires** pour une méthode déjà en place. Tracez sur le tableau du @sec-etude les paires de cellules qu’il faut comparer. Décidez si le signe de chaque contraste sera immédiate moins différée ou l’inverse.
+
+1. Pour chaque méthode, calculez les deux changements et leurs intervalles individuels à 95 %. Utilisez le facteur de variance 1/40 + 1/40.
+2. Vérifiez le résultat multivarié dans Décomposition. Relevez les deux valeurs ajustées de Holm du @sec-interactions.
+3. Appliquez le repère de cinq points à la rédaction. La direction peut-elle annoncer un gain d’au moins cinq points avec assurance ?
+4. Rédigez une note de 100 mots au plus. N’employez ni « Pillai » ni « hypothèse nulle ». Distinguez ce que vous suggérez d’essayer de ce que vous promettez.
+
+### Barème proposé sur 20
+
+| Critère | Points |
+|:--|--:|
+| Bonne orientation des quatre écarts | 4 |
+| Calcul des erreurs types et des intervalles | 4 |
+| Lien entre interaction et effets simples | 4 |
+| Distinction entre gain positif et gain utile | 4 |
+| Recommandation compréhensible et prudente | 4 |
+
+::: {.callout-tip title="Avant le corrigé"}
+Si votre texte parle d’un gain de 9,925 points en rédaction, reprenez la demande. Ce nombre répond à une autre comparaison, légitime dans le @sec-decomposition. Identifiez celle que l’école peut effectivement mettre en œuvre.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+Les cas A et D utilisent l’**étude guidée** complète. Pour le cas B, cochez **Retirer les étudiants qui ont abandonné**. Pour le cas C, passez à **Simulation** avec trois facteurs. Les boutons **Données CSV** et **Rapport HTML**, au bas du panneau de gauche, conservent une trace de votre analyse. Notez aussi la graine et tous les réglages.
+:::
+
+::: {.callout-important title="À retenir"}
+- Regardez les profils avant les tests.
+- Lisez l’interaction avant les effets principaux.
+- Dites quels poids et quels contextes entrent dans chaque moyenne.
+- Séparez ce qui est détecté, ce qui est positif et ce qui est utile.
+- Nommez ce que l’étude ne permet pas de savoir.
+:::
+
+## Quiz
+
+1. Une MANOVA à deux facteurs détecte l’interaction. Quelle est votre prochaine étape ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Regarder le graphique de profils, puis comparer les modalités d’un facteur dans chaque contexte de l’autre, en choisissant le facteur sur lequel porte la décision.
+:::
+
+2. Deux VD très corrélées ne montrent aucun effet dans des ANOVA séparées, mais la MANOVA rejette. Est-ce une erreur ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Pas nécessairement. L’effet peut porter sur une combinaison peu variable, comme la différence entre les deux VD. C’est la flèche orange de la @fig-ellipses.
+:::
+
+3. Les effectifs sont inégaux et les petites cellules sont les plus dispersées. De quoi vous méfiez-vous ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+D’un excès de fausses alertes. Dans l’expérience du @sec-postulats, le taux dépassait 20 % au lieu de 5 %.
+:::
+
+4. L’intervalle d’un gain va de 2,85 à 12,75 points et le repère d’utilité est de cinq points. Que peut-on dire ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Un gain positif est appuyé par les données. Un gain d’au moins cinq points reste possible, sans être établi.
+:::
+
+5. Une directrice vous demande : « Faut-il acheter la plateforme de rétroaction immédiate ? » Que lui demandez-vous d’abord ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Quelle méthode d’enseignement ses classes utilisent, et quelle note compte le plus pour elle. Dans notre étude, la réponse change selon la méthode.
+:::

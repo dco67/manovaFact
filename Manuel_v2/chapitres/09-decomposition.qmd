@@ -1,0 +1,149 @@
+# Décomposer sans perdre la question {#sec-decomposition}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+o2 <- analyser(echantillon(c(2, 2, 2), 20, .3, c(ABC = .65)))
+dd <- function(c) { M <- o2$M[as.integer(o2$cells$C) == c, ]; (M[4, ] - M[3, ]) - (M[2, ] - M[1, ]) }
+d1 <- dd(1); d2 <- dd(2)
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Obtenir les effets simples d’une interaction et corriger les valeurs p de la famille.
+- Retrouver à la main l’erreur type d’un écart.
+- Construire une interaction triple comme une différence d’interactions.
+:::
+
+::: {.callout-important title="Idée centrale"}
+Décomposer, c’est poser une question plus précise. Chaque contraste a son contexte, ses poids et son erreur type.
+:::
+
+Dans **Analyser → Décomposition**, commencez par l’interaction. Dans **Effet ou interaction**, choisissez ensuite **Méthode selon Rétroaction** et fixez successivement la rétroaction à chacune de ses modalités. Le test porte sur les deux VD, même si le graphique n’en illustre qu’une.
+
+## Deux effets simples
+
+| Rétroaction | Écart en compréhension | Écart en rédaction | p de Holm |
+|:--|--:|--:|--:|
+| Différée | +2,175 | −0,925 | 0,4248 |
+| Immédiate | +7,800 | +9,925 | 0,00028 |
+
+Chaque ligne compare les deux méthodes dans un contexte donné. Les valeurs p sont ajustées ensemble pour ces deux comparaisons. Vous les trouverez dans **Analyser → MANOVA**, au tableau **Comparaisons simples multivariées**. L’onglet Décomposition, lui, affiche les valeurs p non corrigées. Avec une rétroaction différée, les données laissent subsister de l’incertitude sur le sens et l’ampleur de l’effet. Elles ne démontrent pas l’équivalence des méthodes.
+
+Pourquoi tester aussi l’interaction ? Même si deux écarts estimés sont presque identiques, l’un peut être mesuré plus précisément que l’autre et franchir seul le seuil de 5 %. Pour savoir si les écarts diffèrent, il faut tester directement leur différence.
+
+## Ajouter un troisième facteur
+
+Imaginez maintenant des cours du matin et du soir. Pour chaque horaire, calculez l’interaction Méthode × Rétroaction. Soustrayez ensuite les deux vecteurs d’interaction. C’est cette nouvelle différence que vise l’interaction triple. Elle exige des observations dans les huit cellules.
+
+::: {.callout-note title="✏️ À vous"}
+Le matin, la différence de différences vaut (5,625 | 10,850). Le soir, elle vaut (4 | 2). Calculez le contraste matin moins soir. Quelles données manquent pour juger de sa précision ?
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Le contraste vaut (1,625 | 8,850). Il faut connaître la dispersion résiduelle, les covariances et les effectifs. Des mesures répétées sur les mêmes personnes changeraient aussi le calcul de l’incertitude.
+:::
+
+## Suivre une comparaison jusqu’à son erreur type
+
+Dans **Décomposition**, retenez la rétroaction immédiate et illustrez la rédaction. Repérez les moyennes 59,275 et 69,200. Les deux autres cellules ne participent pas au calcul de l’écart de 9,925. Elles participent pourtant à l’estimation de sa précision.
+
+### Les poids du contraste
+
+Dans l’ordre du tableau du @sec-etude, les poids sont 0, 0, −1 et +1. Leurs carrés divisés par les effectifs donnent 0 + 0 + 1/40 + 1/40 = 0,05. C’est le facteur par lequel il faut multiplier la variance résiduelle pour obtenir la variance estimée de l’écart entre les deux moyennes indépendantes.
+
+La variance résiduelle de rédaction, 17 289,750 / 156, a été estimée à partir des quatre groupes. L’erreur type vaut donc $\sqrt{0{,}05\times 110{,}832}\approx 2{,}354$ points. Pour l’intervalle individuel à 95 %, le quantile de Student à 156 degrés de liberté est proche de 1,975. La marge vaut environ 4,650 points.
+
+::: {.callout-tip title="Estimation en rédaction"}
+9,925 ± 4,650 donne un intervalle de 5,275 à 14,575 points. La borne basse dépasse de peu notre repère de cinq points. Toute affirmation sur cette borne doit préciser le caractère individuel de l’intervalle.
+:::
+
+### Revenir à la MANOVA
+
+Pour les deux notes, multipliez chaque case de la matrice résiduelle du @sec-covariances par 0,05. Les deux cases diagonales donnent les variances des écarts. La case hors diagonale vaut environ 3,07. Les deux estimations se déplacent donc ensemble d’un échantillon à l’autre.
+
+Le test conjoint tient compte de ce déplacement. Pour l’effet simple des méthodes sous rétroaction immédiate, il donne F(2, 155) = 9,405. Pour un lecteur qui demande combien de points les étudiants ont gagnés, joignez les deux estimations à cette statistique.
+
+## Construire une interaction triple sans formule nouvelle
+
+Ajoutons l’horaire aux deux facteurs. Le tableau suivant est une illustration construite en points de rédaction. Les quatre valeurs du matin reprennent notre étude. Celles du soir sont inventées pour isoler le raisonnement. Elles ne figurent pas dans le CSV.
+
+| Horaire | Méthode | Différée | Immédiate | Changement |
+|:--|:--|--:|--:|--:|
+| Matin | Exposé | 64,825 | 59,275 | −5,550 |
+| Matin | Exercices | 63,900 | 69,200 | +5,300 |
+| Soir | Exposé | 62,000 | 65,000 | +3,000 |
+| Soir | Exercices | 63,000 | 68,000 | +5,000 |
+
+Au matin, la différence entre les deux changements vaut 5,300 − (−5,550) = 10,850. Le soir, elle vaut 5 − 3 = 2. L’interaction triple, orientée matin moins soir, vaut donc 8,850 points en rédaction. Sur la @fig-triple, elle correspond à la différence entre deux écarts de pente.
+
+```{r}
+#| label: fig-triple
+#| fig-cap: "Notes moyennes en rédaction. Les valeurs du matin viennent de l’étude, celles du soir sont inventées."
+#| fig-alt: "Le matin, une ligne descend et l’autre monte. Le soir, les deux lignes montent avec des pentes voisines."
+#| fig-width: 8.6
+#| fig-height: 3.8
+z <- expand.grid(A = names(couleurs_methode), B = c("Différée", "Immédiate"), h = c("Matin · interaction de 10,850", "Soir · interaction de 2,000"))
+z$y <- c(etude$M[, 2], 62, 63, 65, 68)
+ggplot(z, aes(B, y, group = A, colour = A, linetype = A)) + geom_line(linewidth = 1.2) + geom_point(aes(shape = A), size = 3.4) + facet_wrap(~h) +
+  scale_colour_manual(values = couleurs_methode) + scale_linetype_manual(values = c(Exposé = "22", Exercices = "solid")) + scale_shape_manual(values = c(Exposé = 16, Exercices = 15)) +
+  scale_y_continuous(labels = virgule) + labs(x = "Rétroaction", y = "Rédaction (moyenne)", colour = "Méthode", linetype = "Méthode", shape = "Méthode") + theme_manuel()
+```
+
+Répétez ce calcul en compréhension. Si le contraste du matin y vaut 5,625 et celui du soir 4, le vecteur de l’interaction triple est (1,625 | 8,850). Toute la logique du @sec-matrices s’applique encore. Le contraste fait maintenant intervenir huit moyennes de cellule, chacune avec un coefficient +1 ou −1.
+
+### Le reproduire en simulation
+
+Sélectionnez trois facteurs à deux modalités et deux VD. Réglez les amplitudes à zéro, puis portez uniquement A × B × C à 0,15 avec le profil **Même direction**. Dans les profils théoriques, comparez A × B au premier niveau de C, puis au second. Les deux interactions s’inversent. Si vous faites la moyenne sur C avec des poids égaux, vous les annulez.
+
+::: {.callout-tip title="Ne confondez pas les échelles"}
+Le simulateur exprime les amplitudes sur son échelle standardisée. Vous reproduisez ici un mécanisme, pas les huit notes du tableau. Une interaction triple peut exister même lorsque les trois interactions doubles marginales sont nulles.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+La @fig-app-decomp montre le réglage de l’effet simple étudié dans ce chapitre. Plus bas, **Du graphique au calcul** refait la soustraction des moyennes, puis **Contraste multivarié sélectionné** donne les intervalles. Les valeurs p de Holm se lisent dans **Analyser → MANOVA** (@fig-app-comp). La colonne **T²** contient le T² de Hotelling. Il étend le t de Student à plusieurs notes, et l’app le convertit en F.
+:::
+
+![L’effet de la méthode lorsque la rétroaction est immédiate.](../captures/decomposition.png){#fig-app-decomp .capture width=62%}
+
+![Les deux effets simples de la méthode, avec les valeurs p ajustées ensemble.](../captures/comparaisons.png){#fig-app-comp .capture width=70%}
+
+## Laboratoire
+
+Dans **Laboratoire → Missions et démonstration**, chargez la mission **Une interaction qui change de sens**. Elle contient trois facteurs et une seule interaction, A × B × C.
+
+1. Dans **Explorer → Données**, relevez les huit moyennes de Y1. Calculez la différence de différences A × B à C1, puis à C2.
+2. Faites la moyenne des deux. Que prédisez-vous pour le test de A × B ?
+3. Vérifiez dans **Analyser → MANOVA**. Que perdrait un lecteur à qui l’on ne montrerait que A × B ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+1. On obtient `r sg(d1[1], 2)` à C1 et `r sg(d2[1], 2)` à C2.
+2. La moyenne vaut `r sg(mean(c(d1[1], d2[1])), 2)`. Les deux interactions se compensent presque entièrement.
+3. A × B : p = `r pval(pil(o2, "A:B")$p)`. A × B × C : p `r pval(pil(o2, "A:B:C")$p)`. Le lecteur croirait que A et B n’interagissent pas, alors qu’ils interagissent fortement dans chaque panneau, en sens contraire.
+:::
+
+::: {.callout-important title="À retenir"}
+- Un effet simple fixe un contexte et garde l’erreur estimée sur toutes les cellules.
+- Les effets simples d’une même famille se corrigent ensemble.
+- Une valeur p élevée ne démontre pas que deux conditions sont équivalentes.
+- Une interaction triple est une différence entre deux interactions doubles.
+:::
+
+## Quiz
+
+1. Sous rétroaction différée, la comparaison des méthodes donne p = 0,4248. Les méthodes sont-elles équivalentes dans ce contexte ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+On ne peut pas l’affirmer. Les intervalles contiennent encore des écarts utiles dans un sens ou dans l’autre. Démontrer une équivalence demanderait une marge fixée d’avance et un test prévu pour cela.
+:::
+
+2. Dans l’ordre du tableau des moyennes (exposé différée, exercices différée, exposé immédiate, exercices immédiate), quels poids donnent l’effet de la rétroaction pour les exposés ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+−1, 0, +1 et 0. On soustrait la moyenne sous rétroaction différée de la moyenne sous rétroaction immédiate, pour les exposés seulement.
+:::
+
+3. L’interaction Méthode × Rétroaction est exactement la même le matin et le soir. Que vaut l’interaction triple ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Zéro. L’interaction double peut pourtant être très forte. L’interaction triple indique seulement si elle change d’un horaire à l’autre.
+:::

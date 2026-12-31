@@ -1,0 +1,29 @@
+# Retrouver le test à la main {#sec-calculs}
+
+## Un seul contraste
+
+Pour notre interaction, H est le produit extérieur du vecteur d’écarts multiplié par dix. Son rang vaut un. Une seule racine non nulle résume le rapport de H à E. Appelez a, b et c les deux cases diagonales et la case hors diagonale de E, dans cet ordre. Appelez u, v et w les cases correspondantes de H.
+
+La formule suivante permet de refaire le calcul sur une calculatrice à partir du @sec-matrices. Conservez les décimales intermédiaires.
+
+$$
+\lambda=\frac{bu+av-2cw}{ab-c^2}\approx 0{,}06819
+$$
+
+On obtient V = λ/(1 + λ) ≈ 0,06384. Avec deux réponses et 156 degrés de liberté résiduels, F = (155/2) × λ ≈ 5,285. L’aire à droite de cette valeur sous la loi F à 2 et 155 degrés de liberté vaut environ 0,00602.
+
+## Plusieurs contrastes
+
+Un facteur à trois modalités possède deux degrés de liberté. Avec deux réponses, deux racines peuvent alors être utiles. Pour les calculer, on cherche les valeurs de λ pour lesquelles H − λE est singulière. Les quatre façons de les résumer sont données au @sec-criteres. La conversion en F du paragraphe précédent est propre au cas à un degré de liberté d’hypothèse.
+
+## Vérification avec R
+
+Placez-vous dans le dossier des données. Pour ce plan complet équilibré, les tests séquentiels reproduisent les résultats du @sec-interactions.
+
+```r
+d <- read.csv2("Etude_guidee.csv", fileEncoding="UTF-8")
+Y <- with(d, cbind(Compréhension, Rédaction))
+m <- manova(Y ~ Méthode * Rétroaction, data=d)
+summary(m, test="Pillai")
+crossprod(residuals(m))
+```

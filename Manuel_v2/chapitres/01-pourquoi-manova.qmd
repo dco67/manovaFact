@@ -1,0 +1,159 @@
+# Pourquoi une analyse multivariée ? {#sec-pourquoi}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+gain <- ecart_methode("Immédiate")
+r <- .85
+et <- function(signe, r) sqrt(2 + signe * 2 * r)
+demo <- lapply(c(`2` = 2, `4` = 4, `6` = 6), function(p) demoAnova("nul", p))
+opp <- demoAnova("oppose", 2)
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Distinguer une note composite, plusieurs ANOVA et une MANOVA.
+- Expliquer pourquoi multiplier les tests augmente le risque de fausse alerte.
+- Montrer que la corrélation entre deux notes rend certains écarts plus surprenants que d’autres.
+:::
+
+::: {.callout-important title="Idée centrale"}
+La MANOVA compare des profils entiers. Un même écart peut passer inaperçu ou devenir remarquable selon la façon dont les notes varient ensemble.
+:::
+
+## Deux notes, quelle décision ?
+
+Avec une rétroaction immédiate, les étudiants qui ont fait des exercices obtiennent en moyenne `r v(gain[1], 2)` points de plus en compréhension et `r v(gain[2])` points de plus en rédaction que ceux qui ont suivi un exposé. Une collègue propose de faire la moyenne des deux notes. Le gain serait alors de `r v(mean(gain), 4)` points. Qu’aurait-on perdu ?
+
+Imaginez un autre programme où les gains seraient de `r v(sum(gain))` points en compréhension et de zéro en rédaction. La moyenne raconterait exactement la même histoire. Pour une équipe chargée d’améliorer la rédaction, les deux programmes auraient pourtant des implications très différentes.
+
+## Trois questions à distinguer
+
+Une **ANOVA** sur la note composite examine un score dont les poids ont été choisis à l’avance. Deux ANOVA séparées examinent les deux notes chacune à son tour. Une **MANOVA** examine si le profil moyen, considéré dans son ensemble, varie entre les conditions.
+
+| Analyse | Ce qu’elle compare | Ce qu’elle laisse de côté |
+|:--|:--|:--|
+| ANOVA sur la moyenne des notes | Un score unique | Les gains qui se compensent |
+| Deux ANOVA séparées | Chaque note, l’une après l’autre | Le lien entre les notes |
+| MANOVA | Le profil des deux notes | La note responsable de l’écart, à chercher ensuite |
+
+Sous l’hypothèse d’égalité des profils, deux tests indépendants au seuil de 5 % donnent une probabilité de $1-0{,}95^2=9{,}75\,\%$ d’obtenir au moins un rejet. L’indépendance des tests est essentielle à ce calcul. Nos deux notes proviennent des mêmes étudiants et peuvent être liées. Pour comprendre ce qui change, comptez d’abord les échantillons où le premier test rejette, puis ajoutez seulement ceux où le second rejette seul. Si chaque test rejette dans 5 % des cas, le risque global se situe entre 5 % et 10 %. Il vaut exactement 5 % si les deux tests prennent toujours la même décision. Dès que les notes sont corrélées, la formule des tests indépendants ne donne plus le risque exact.
+
+La MANOVA prend en compte cette liaison. Au risque d’erreur retenu, un rejet global permet de conclure à une différence dans au moins une direction du profil. Il reste à découvrir quelles notes, quelles modalités et quels écarts rendent cette différence intelligible.
+
+::: {.callout-note title="✏️ À vous"}
+Deux programmes produisent des gains respectifs de (+6 | −6) et (0 | 0). Que conclurait une comparaison de leurs moyennes composites à poids égaux ? Quelle information le profil conserve-t-il ?
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Les deux composites donnent zéro. Le premier programme déplace pourtant les notes en sens opposés. Si la compensation entre notes est indésirable, le composite répond mal à la question.
+:::
+
+## Un même gain peut être banal ou surprenant
+
+Considérons deux épreuves exprimées sur la même échelle, chacune avec une variance de 1. Chez certains étudiants, les deux notes sont proches. Chez d’autres, elles s’écartent beaucoup. Pour comprendre l’intérêt de la MANOVA, demandons-nous quelle variation serait inhabituelle dans chacun de ces groupes.
+
+```{r}
+#| label: fig-ellipses
+#| fig-cap: "Contours de dispersion théoriques autour du profil moyen. La flèche verte monte sur les deux épreuves. La flèche orange, de même longueur, monte sur la première et descend sur la seconde."
+#| fig-alt: "À gauche, un cercle dont les deux flèches dépassent également le bord. À droite, une ellipse étirée vers le haut à droite : la flèche verte reste à l’intérieur, la flèche orange en sort largement."
+#| fig-width: 8.6
+#| fig-height: 4.5
+u <- seq(0, 2 * pi, length.out = 300)
+titres <- c("Corrélation de 0", paste("Corrélation de", v(r, 2)))
+contour <- do.call(rbind, lapply(1:2, function(i) {
+  R <- matrix(c(1, c(0, r)[i], c(0, r)[i], 1), 2)
+  z <- cbind(cos(u), sin(u)) %*% chol(R)
+  data.frame(x = z[, 1], y = z[, 2], cas = titres[i])
+}))
+fleches <- expand.grid(cas = titres, sens = c("Même sens", "Sens opposés"))
+fleches$x <- .83
+fleches$y <- ifelse(fleches$sens == "Même sens", .83, -.83)
+ggplot(contour, aes(x, y)) +
+  geom_hline(yintercept = 0, colour = "#c9d3dc") + geom_vline(xintercept = 0, colour = "#c9d3dc") +
+  geom_polygon(fill = "#dfeaf5", colour = encre, linewidth = .7) +
+  geom_segment(data = fleches, aes(x = 0, y = 0, xend = x, yend = y, colour = sens),
+    arrow = arrow(length = unit(3.2, "mm"), type = "closed"), linewidth = 1.3) +
+  geom_text(data = fleches, aes(x = .72, y = sign(y) * 1.2, label = sens, colour = sens), size = 4.4, fontface = "bold", show.legend = FALSE) +
+  facet_wrap(~cas) + scale_colour_manual(values = c(`Même sens` = vert, `Sens opposés` = orange)) +
+  scale_x_continuous(labels = virgule, limits = c(-1.35, 1.45)) + scale_y_continuous(labels = virgule, limits = c(-1.3, 1.3)) +
+  coord_equal() + labs(x = "Note 1", y = "Note 2") + theme_manuel() + theme(legend.position = "none")
+```
+
+À gauche de la @fig-ellipses, tournez mentalement la feuille. Le cercle a le même rayon dans toutes les directions. Les deux déplacements de même longueur sont aussi inhabituels l’un que l’autre. À droite, la flèche orange traverse rapidement le bord du nuage. Une personne qui réussit très bien la première épreuve et fort mal la seconde est devenue rare.
+
+### Le calcul qui explique le dessin
+
+Appelez $X$ et $Y$ les notes centrées et $r$ leur corrélation. Avec nos variances unitaires,
+
+$$
+\operatorname{Var}(X+Y)=2+2r
+\qquad\text{et}\qquad
+\operatorname{Var}(X-Y)=2-2r.
+$$
+
+Pour $r=0{,}85$, on obtient respectivement `r v(2 + 2 * r, 2)` et `r v(2 - 2 * r, 2)`. L’écart type de la différence vaut donc à peine `r v(et(-1, r), 2)`, contre `r v(et(1, r), 2)` pour la somme.
+
+Une intervention qui augmente $X$ d’un demi-point et réduit $Y$ d’autant déplace la différence d’un point entier. Cela représente environ `r v(1 / et(-1, r), 2)` écart type de la différence. Si $r$ était nul, le même point ne représenterait que `r v(1 / et(-1, 0), 2)` écart type.
+
+::: {.callout-tip title="Décision de recherche"}
+Si la théorie annonce précisément un changement de $X-Y$, vous pouvez planifier ce contraste avant la collecte. Si plusieurs directions vous intéressent, le test multivarié permet de les examiner conjointement. Chercher la meilleure direction après coup puis la tester comme si vous l’aviez choisie à l’avance fausserait le risque d’erreur.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+Dans l’onglet **Introduction**, la carte **Pourquoi ne pas faire plusieurs ANOVA ?** mène à une démonstration (@fig-app-demo). L’app y répète 1 000 fois une petite étude et compare trois procédures sur les mêmes données : des ANOVA sans correction, des ANOVA corrigées par la méthode de Holm [@holm1979] et une MANOVA jugée par la trace de Pillai [@pillai1955]. Commencez par la situation **Aucun effet** : chaque rejet est alors une fausse alerte.
+
+Pour vous exercer sur la @fig-ellipses, ouvrez **Laboratoire → Prédictions** et répondez aux situations 3, 5 et 6.
+:::
+
+![La démonstration de l’application : effets opposés sur deux VD très corrélées. La MANOVA détecte l’effet beaucoup plus souvent que les ANOVA corrigées.](../captures/demo-oppose.png){#fig-app-demo .capture width=62%}
+
+## Laboratoire
+
+Dans **Laboratoire → Missions et démonstration**, choisissez **Aucun effet**. Avant chaque lancement, calculez $1-0{,}95^p$ pour $p$ égal à 2, 4 puis 6 VD. Lancez ensuite la démonstration et relevez la première barre.
+
+1. Que devient le risque d’au moins une fausse alerte quand le nombre de VD augmente ?
+2. Les deux autres procédures suivent-elles la même pente ?
+3. Passez à **Effets opposés sur des VD très corrélées**, avec 2 VD. Quelle flèche de la @fig-ellipses reconnaissez-vous ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+```{r}
+tableau(data.frame(
+  `Nombre de VD` = names(demo),
+  `Tests indépendants` = pct(1 - .95^as.integer(names(demo))),
+  `ANOVA sans correction` = pct(sapply(demo, function(z) z$taux[1])),
+  `ANOVA avec Holm` = pct(sapply(demo, function(z) z$taux[2])),
+  `MANOVA (Pillai)` = pct(sapply(demo, function(z) z$taux[3])), check.names = FALSE), "crrrr")
+```
+
+1. Sans correction, le risque grandit avec chaque VD ajoutée. Il est ici un peu plus faible que pour des tests indépendants, parce que la démonstration utilise des VD corrélées à 0,30. Avec 1 000 répétitions, ces pourcentages restent des estimations.
+2. Non. Holm et Pillai restent près de 5 %, quel que soit le nombre de VD.
+3. C’est la flèche orange. Pillai détecte l’effet dans `r pct(opp$taux[3])` des études, contre `r pct(opp$taux[2])` pour les ANOVA avec Holm.
+:::
+
+::: {.callout-important title="À retenir"}
+- Une note composite peut effacer des gains qui se compensent.
+- Plusieurs ANOVA sans correction multiplient les occasions de fausse alerte.
+- La MANOVA teste le profil d’ensemble en tenant compte du lien entre les notes.
+- Quand deux notes varient ensemble, un déplacement en sens opposés devient facile à repérer.
+- Un rejet global annonce une différence. Il ne dit pas encore où elle se trouve.
+:::
+
+## Quiz
+
+1. Deux notes ont chacune une variance de 1 et une corrélation de 0,50. Laquelle varie le moins, leur somme ou leur différence ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+La différence. Sa variance vaut $2-2(0{,}50)=1$, contre $2+2(0{,}50)=3$ pour la somme.
+:::
+
+2. Les deux ANOVA d’une étude donnent des valeurs p supérieures à 0,05. Peut-on en déduire que la MANOVA ne rejettera pas non plus ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Non. Chaque ANOVA regarde une seule note. La MANOVA examine aussi leurs combinaisons, comme la différence, où l’effet peut être plus net.
+:::
+
+3. Une MANOVA conduit au rejet. Un collègue écrit : « Les exercices améliorent donc les deux notes. » Que lui répondez-vous ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Le test indique que les profils diffèrent dans au moins une direction. Il ne précise ni la note concernée, ni le sens de l’écart. Il faut lire les moyennes et les analyses de suivi.
+:::

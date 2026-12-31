@@ -1,0 +1,136 @@
+# Commencer par l’interaction {#sec-interactions}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+o1 <- analyser(echantillon(c(2, 2), 20, .3, c(AB = .6)))
+s1 <- simples(o1, "A")
+e1 <- rbind(o1$M[2, ] - o1$M[1, ], o1$M[4, ] - o1$M[3, ])   # A2 − A1 à B1, puis à B2
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Lire les trois tests d’un plan à deux facteurs dans un ordre défendable.
+- Montrer comment une moyenne peut masquer deux changements de sens contraire.
+- Choisir l’effet simple qui répond à la décision d’un lecteur.
+:::
+
+::: {.callout-important title="Idée centrale"}
+Quand une interaction est détectée, un effet principal devient la moyenne de situations différentes. On lit l’interaction d’abord, puis chaque situation.
+:::
+
+## Lire les trois lignes du tableau
+
+Revenez à l’étude guidée complète. Les trois tests utilisent la même matrice E. Chacun possède sa propre matrice H. Le seuil nominal est fixé à 5 % par effet.
+
+| Effet | Pillai | F(2, 155) | p |
+|:--|--:|--:|--:|
+| Méthode | 0,0604 | 4,981 | 0,0080 |
+| Rétroaction | 0,0644 | 5,338 | 0,0057 |
+| Méthode × Rétroaction | 0,0638 | 5,285 | 0,0060 |
+
+Pour l’interaction, la question est de savoir si le vecteur « Exercices moins exposé » reste identique aux deux moments de rétroaction. Les données conduisent à rejeter cette hypothèse. Le moment choisi modifie donc la façon dont il faut décrire la différence entre méthodes.
+
+## Une moyenne peut cacher un changement de sens
+
+L’effet principal de la rétroaction est détecté. Pourtant, sa composante moyenne en rédaction vaut −0,125 point. En compréhension, elle vaut +4,8875 points. Un test global peut ainsi détecter une variation du profil alors qu’une de ses coordonnées varie à peine en moyenne.
+
+Inversement, une interaction détectée n’efface pas les effets principaux. Si un établissement souhaite connaître le résultat moyen pour un partage égal des deux conditions, cet estimand garde un intérêt. Il faut annoncer les poids choisis et montrer ce que masque la moyenne.
+
+::: {.callout-note title="✏️ À vous"}
+Une collègue écrit « La rétroaction immédiate améliore les deux notes, quelle que soit la méthode ». Trouvez dans le tableau du @sec-etude deux nombres qui suffisent à contredire cette lecture descriptive.
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Sous exposé, la rédaction passe de 64,825 à 59,275. Une amélioration uniforme est incompatible avec ces moyennes observées.
+:::
+
+## Deux lectures possibles du même tableau
+
+La responsable des cours souhaite décider pour l’ensemble du programme. L’enseignant responsable des exposés veut savoir s’il doit rendre ses commentaires le jour même. Ils consultent exactement les mêmes données et ont besoin de deux résumés différents.
+
+### Pour la responsable
+
+Avec une pondération égale des deux méthodes, le passage à la rétroaction immédiate est associé au profil d’écarts (+4,8875 | −0,125). Ce calcul répond à une politique qui toucherait autant les exposés que les exercices. Il ne renseigne guère l’enseignant sur son propre cours.
+
+### Pour chaque enseignant
+
+| Immédiate moins différée | Compréhension | Rédaction | p de Holm |
+|:--|--:|--:|--:|
+| Exposé | +2,075 | −5,550 | 0,00862 |
+| Exercices | +7,700 | +5,300 | 0,00862 |
+
+Les deux comparaisons multivariées sont détectées. Elles ont pourtant des conséquences différentes pour la rédaction. Avec l’exposé, la moyenne baisse. Avec les exercices, elle augmente. Le mot « significatif » ne donne aucune indication de sens. La @fig-changements remplace ces nombres par des flèches.
+
+```{r}
+#| label: fig-changements
+#| fig-cap: "Changement associé au passage à la rétroaction immédiate, pour chaque méthode et en moyenne. L’origine représente l’absence de changement."
+#| fig-alt: "Depuis l’origine, une flèche bleue descend, une flèche orange monte vers la droite. La flèche grise de la moyenne reste presque horizontale."
+#| fig-width: 8.2
+#| fig-height: 4.2
+z <- data.frame(n = c("Exposé", "Exercices", "Moyenne des deux"), rbind(ecart_retro("Exposé"), ecart_retro("Exercices"), (ecart_retro("Exposé") + ecart_retro("Exercices")) / 2))
+names(z)[2:3] <- c("x", "y"); z$n <- factor(z$n, z$n); z$h <- c(-.12, 1.05, -.08); z$vj <- c(.5, -.6, -.7)
+ggplot(z, aes(x, y, colour = n)) + geom_hline(yintercept = 0, colour = "#8a99a8") + geom_vline(xintercept = 0, colour = "#8a99a8") +
+  geom_segment(aes(x = 0, y = 0, xend = x, yend = y), linewidth = 1.4, arrow = arrow(length = unit(3.6, "mm"), type = "closed")) +
+  geom_text(aes(label = paste0(n, " ", mapply(function(a, b) profil(c(a, b), 3, TRUE), x, y)), hjust = h, vjust = vj), size = 4.4, fontface = "bold") +
+  scale_colour_manual(values = c(unname(couleurs_methode), "#5b6770")) + scale_x_continuous(labels = virgule, limits = c(-1, 10)) + scale_y_continuous(labels = virgule, limits = c(-6.5, 7)) +
+  labs(x = "Changement en compréhension (points)", y = "Changement en rédaction (points)") + theme_manuel() + theme(legend.position = "none")
+```
+
+La flèche grise explique la valeur de −0,125 point. Elle se trouve à mi-chemin de deux flèches qui ne vont pas dans la même direction.
+
+### Pourquoi deux valeurs p ajustées identiques ?
+
+Les probabilités brutes valent 0,004312 et 0,008010. La première est multipliée par deux. On obtient environ 0,008623 avec les chiffres non arrondis. La seconde est comparée à cette valeur et ne peut pas descendre en dessous. C’est ainsi que la procédure de Holm respecte l’ordre des tests.
+
+::: {.callout-tip title="Changement de perspective"}
+Soustrayez la ligne Exposé de la ligne Exercices. Vous obtenez (+5,625 | +10,850). Au @sec-vecteurs, nous avons d’abord comparé les méthodes, puis les moments. Ici nous avons fait l’inverse. L’interaction est la même, mais les effets simples répondent à deux décisions distinctes.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+**Analyser → MANOVA** donne le tableau des trois effets (@fig-app-tests). La ligne de l’effet choisi en haut de la page est mise en évidence. Les colonnes **ddl effet** et **ddl erreur** sont les deux nombres que l’on écrit entre parenthèses : F(2, 155). Plus bas, **Comparaisons simples multivariées** donne les effets simples. Choisissez **Rétroaction** dans **Comparer les modalités de** pour retrouver le tableau destiné à chaque enseignant.
+
+Pour vous exercer, ouvrez **Laboratoire → Prédictions** et répondez aux situations 1, 2 et 4.
+:::
+
+![Les trois tests de l’étude guidée. L’app invite à commencer par l’interaction.](../captures/tests.png){#fig-app-tests .capture width=62%}
+
+## Laboratoire
+
+Dans **Laboratoire → Missions et démonstration**, chargez la mission **Une interaction sans effets principaux**. Dans cette population, les moyennes marginales de A sont égales, et celles de B aussi.
+
+1. Dans **Explorer → Profils**, décrivez les deux courbes. Que prédisez-vous pour les trois tests ?
+2. Relevez les trois valeurs p dans **Analyser → MANOVA**.
+3. Comparez les modalités de A dans chaque contexte. Peut-on écrire que A n’a pas d’effet ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+1. Les courbes se croisent. On s’attend à une interaction détectée et à des effets principaux difficiles à distinguer du hasard.
+2. A : p = `r pval(pil(o1, "A")$p)`. B : p = `r pval(pil(o1, "B")$p)`. Interaction : p `r pval(pil(o1, "A:B")$p)`.
+3. Non. L’écart A2 − A1 vaut `r profil(e1[1, ], 2, TRUE)` à B1 et `r profil(e1[2, ], 2, TRUE)` à B2, en écarts types résiduels. Les deux sont détectés après correction de Holm (p = `r pval(s1$Holm[1])` et p `r pval(s1$Holm[2])`). A agit dans les deux contextes, en sens contraire.
+:::
+
+::: {.callout-important title="À retenir"}
+- On commence par l’interaction de l’ordre le plus élevé.
+- Un effet principal garde un sens si l’on annonce ses poids et ce que la moyenne masque.
+- Le même tableau de moyennes permet deux séries d’effets simples. La décision à prendre indique laquelle choisir.
+- Un test détecte un écart de profils. Le sens se lit dans les moyennes.
+:::
+
+## Quiz
+
+1. L’interaction est détectée, mais pas l’effet principal de A. Peut-on conclure que A est sans effet ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Non. A peut agir en sens opposés selon le contexte, et ces effets se compensent alors en moyenne. Il faut lire les effets simples.
+:::
+
+2. A est détecté dans un contexte (p = 0,03) et pas dans l’autre (p = 0,20). Cela prouve-t-il une interaction ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Non. Les deux écarts peuvent être presque égaux. Seul le test de l’interaction compare les écarts entre eux.
+:::
+
+3. L’écart entre deux méthodes est (+6 | +6) dans un contexte et (+2 | +2) dans l’autre. Quel est le vecteur d’interaction ? L’effet moyen est-il trompeur ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+L’interaction vaut (−4 | −4) en allant du premier au second contexte. L’effet moyen, (+4 | +4), donne le bon sens partout. Il masque seulement une différence d’ampleur.
+:::

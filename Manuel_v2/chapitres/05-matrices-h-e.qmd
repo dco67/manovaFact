@@ -1,0 +1,170 @@
+# Du modèle factoriel aux matrices H et E {#sec-matrices}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+g0 <- colMeans(etude$M)
+contr <- contributions(etude$cells, etude$niveaux, etude$M)
+pas <- rbind(g0, contr$A[4, ], contr$B[4, ], contr[["A:B"]][4, ])
+additif <- colSums(pas[1:3, ])
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Dire ce que contiennent les matrices E et H, et d’où viennent leurs cases.
+- Construire H à partir d’un vecteur d’écarts.
+- Reconstituer une moyenne de cellule en additionnant les effets.
+:::
+
+::: {.callout-important title="Idée centrale"}
+E mesure ce qui varie entre des étudiants placés dans la même condition. H mesure ce que sépare l’effet étudié. Le test multivarié compare H à E.
+:::
+
+Une ANOVA compare une variation attribuable à une hypothèse avec une variation résiduelle. Pour garder ensemble deux réponses, nous devons aussi conserver leurs produits croisés. Deux tableaux carrés remplissent cette fonction.
+
+## E recueille les écarts individuels
+
+Pour chaque étudiant, appelez u et v les deux résidus. Ajoutez u² dans le coin supérieur gauche, v² dans le coin inférieur droit et uv dans les deux autres cases. Après 160 additions, vous obtenez **E**, commune aux tests du modèle complet.
+
+| E | Compréhension | Rédaction |
+|:--|--:|--:|
+| Compréhension | 19 588,525 | 9 583,475 |
+| Rédaction | 9 583,475 | 17 289,750 |
+
+## H exprime une question
+
+Pour l’interaction, soustrayons la première ligne d’écarts du @sec-vecteurs de la seconde. Nous obtenons 5,625 et 10,850. Sous l’hypothèse nulle, ces deux différences de différences valent zéro dans la population.
+
+Les quatre moyennes indépendantes entrent avec des coefficients +1 ou −1. Chaque moyenne repose sur 40 personnes. Le facteur de variance du contraste vaut donc 4/40. Son inverse, 10, multiplie les carrés et les produits des écarts.
+
+$$
+\mathbf H = 10
+\begin{pmatrix} 5{,}625\times 5{,}625 & 5{,}625\times 10{,}850\\ 10{,}850\times 5{,}625 & 10{,}850\times 10{,}850\end{pmatrix}
+$$
+
+| H de l’interaction | Compréhension | Rédaction |
+|:--|--:|--:|
+| Compréhension | 316,406 | 610,313 |
+| Rédaction | 610,313 | 1 177,225 |
+
+::: {.callout-note title="✏️ À vous"}
+Retrouvez 610,313 à partir des deux écarts. Inversez ensuite le sens de la comparaison entre méthodes. Pourquoi H est-elle inchangée alors que le commentaire verbal doit changer ?
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Le produit 10 × 5,625 × 10,850 vaut 610,3125. Le changement de signe des deux écarts laisse leur produit inchangé. H mesure la séparation et ne permet pas à elle seule d’en retrouver le sens.
+:::
+
+## Reconstituer une moyenne à partir des effets
+
+Oublions momentanément la rédaction. Nous allons reconstruire la note moyenne de compréhension des étudiants qui font des exercices avec rétroaction immédiate. La démarche est celle du graphique de **Géométrie**. Chaque terme ajoute une contribution à la prédiction.
+
+| Étape | Contribution | Cumul |
+|:--|--:|--:|
+| Centre des quatre cellules | 69,33125 | 69,33125 |
+| Exercices | +2,49375 | 71,82500 |
+| Rétroaction immédiate | +2,44375 | 74,26875 |
+| Interaction | +1,40625 | 75,67500 |
+
+Le centre vaut la moyenne des quatre moyennes. La contribution des exercices est la différence entre la moyenne des deux cellules d’exercices, 71,825, et le centre. Recommencez pour la rétroaction immédiate. Sa moyenne vaut 71,775. Retranchez le centre pour trouver +2,44375.
+
+Sans interaction, nous aurions donc prédit 74,26875. Il manque 1,40625 pour obtenir la moyenne observée. Ce dernier écart représente exactement le quart de la différence de différences de 5,625 points.
+
+### Pourquoi un quart ?
+
+Dans un plan 2 × 2 à poids égaux, l’interaction doit disparaître lorsqu’on fait la moyenne sur chaque ligne et sur chaque colonne. Si la case inférieure droite reçoit +d, ses deux voisines reçoivent −d et la case opposée +d. La différence de différences vaut alors d − (−d) − (−d) + d = 4d.
+
+En rédaction, d vaut 10,850/4 = 2,7125. Essayez de retrouver 69,200 à partir du centre général 64,300, de la contribution des exercices +2,250, de celle de la rétroaction immédiate −0,0625 et de l’interaction +2,7125.
+
+```{r}
+#| label: fig-etapes
+#| fig-cap: "De la moyenne générale à la moyenne de la cellule Exercices · Immédiate. Chaque barre ajoute la contribution d’un effet. L’échelle commence à 62 points pour rendre les contributions visibles."
+#| fig-alt: "En compréhension, les trois contributions sont positives. En rédaction, celle de la rétroaction est presque nulle et celle de l’interaction est la plus grande."
+#| fig-width: 8.8
+#| fig-height: 4.6
+et <- c("Moyenne\ngénérale", "+ Méthode", "+ Rétroaction", "+ Interaction")
+z <- do.call(rbind, lapply(1:2, function(j) { cu <- cumsum(pas[, j])
+  data.frame(note = colnames(etude$M)[j], i = 1:4, bas = c(62, cu[-4]), haut = cu, eti = c(v(pas[1, j], 2), sg(pas[-1, j], 2))) }))
+ggplot(z) + geom_rect(aes(xmin = i - .36, xmax = i + .36, ymin = pmin(bas, haut) - .03, ymax = pmax(bas, haut) + .03, fill = i == 1)) +
+  geom_segment(data = z[z$i < 4, ], aes(x = i + .36, xend = i + .64, y = haut, yend = haut), colour = "#6c7a89") +
+  geom_text(aes(i, pmax(bas, haut) + .65, label = eti), size = 4.2, fontface = "bold", colour = encre) +
+  geom_text(data = z[z$i == 4, ], aes(i, pmin(bas, haut) - .7, label = paste("total", v(haut))), size = 3.9, colour = encre) +
+  facet_wrap(~note) + scale_x_continuous(breaks = 1:4, labels = et) + scale_y_continuous(labels = virgule) + coord_cartesian(ylim = c(62, 77)) +
+  scale_fill_manual(values = c(`TRUE` = "#9fb3c8", `FALSE` = vert)) + labs(x = NULL, y = "Points") + theme_manuel(12) + theme(legend.position = "none", panel.grid.major.x = element_blank())
+```
+
+::: {.callout-tip title="Du groupe à l’individu"}
+Pour prédire la note observée d’un étudiant particulier à partir de cette décomposition, il manque encore son résidu. Dans cette cellule, une note de 73 en rédaction correspond à un résidu de +3,8.
+:::
+
+## Où passe la variation totale ?
+
+Si l’on ignore les quatre groupes, la meilleure prédiction constante au sens des moindres carrés est la moyenne générale. En autorisant une prédiction différente par cellule, on réduit les écarts entre les observations et leur prédiction. La réduction s’attribue ici à trois effets séparables parce que le plan est équilibré.
+
+### Refaire une colonne du tableau d’ANOVA
+
+En compréhension, les deux moyennes de méthode diffèrent de 4,9875. Chacune est distante de 2,49375 du centre. Il y a 80 personnes par méthode. La somme des carrés associée à A vaut donc 2 × 80 × 2,49375², soit 995,006 à trois décimales.
+
+| Source | Degrés de liberté | Somme des carrés en compréhension |
+|:--|--:|--:|
+| Méthode | 1 | 995,006 |
+| Rétroaction | 1 | 955,506 |
+| Interaction | 1 | 316,406 |
+| Résidus | 156 | 19 588,525 |
+| Total corrigé | 159 | 21 855,444 |
+
+La ligne d’interaction peut se retrouver de deux façons. Additionnez les carrés des quatre contributions de ±1,40625, chacune répétée 40 fois. Ou multipliez 5,625² par 10, comme plus haut dans ce chapitre. Les deux chemins aboutissent à 316,40625.
+
+### Passer à deux colonnes de réponses
+
+Refaites le même travail pour la rédaction. Pour remplir la case hors diagonale de H, multipliez les contributions en compréhension et en rédaction avant de sommer sur les étudiants. Pour l’interaction, les deux contributions portent toujours le même signe. Le produit cumulé est donc positif.
+
+::: {.callout-tip title="Limite de cette addition"}
+Après les abandons, les directions associées aux effets ne sont plus toutes orthogonales dans les données. Les sommes de carrés des tests de type III peuvent alors recouvrir certaines variations en commun. Les additionner ne reconstitue généralement plus le total corrigé.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+**Explorer → Géométrie** refait cette addition sur le graphique (@fig-app-geo). Choisissez **Méthode × Rétroaction** en haut de la page et laissez **Vecteurs** coché. Chaque flèche part du centre prévu sans l’interaction et aboutit au centre observé. Les quatre flèches ont la même longueur : dans un plan 2 × 2, l’interaction déplace les cellules de la même quantité, deux dans un sens et deux dans l’autre.
+:::
+
+![La contribution de l’interaction aux quatre centres. Les cellules 1 et 4 montent, les cellules 2 et 3 descendent.](../captures/geo-interaction.png){#fig-app-geo .capture width=62%}
+
+## Laboratoire
+
+Gardez l’étude guidée dans **Explorer → Géométrie** et ouvrez la section **Vérifier les coordonnées et les contributions**.
+
+1. Décochez les trois contributions. Où se retrouvent les quatre centres ?
+2. Cochez **Méthode** et **Rétroaction** seulement. Quelle figure forment les centres ? Quel profil ce modèle prévoit-il pour la cellule 4 ?
+3. Ajoutez l’interaction. De combien la cellule 4 se déplace-t-elle ? Et la cellule 2 ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+1. Tous au même point, la moyenne générale `r profil(g0)`.
+2. Un parallélogramme : sans interaction, l’écart entre méthodes est le même aux deux moments. Le profil prévu pour la cellule 4 est `r profil(additif, 4)`.
+3. La cellule 4 se déplace de `r profil(contr[["A:B"]][4, ], signe = TRUE)`, la cellule 2 de `r profil(contr[["A:B"]][2, ], signe = TRUE)`. La taille est la même, le sens est opposé.
+:::
+
+::: {.callout-important title="À retenir"}
+- E additionne les carrés et les produits des résidus. Elle est la même pour tous les effets du modèle complet.
+- H se construit à partir des écarts étudiés et des effectifs. Chaque effet a la sienne.
+- H garde la taille de la séparation, pas son sens.
+- Dans un plan équilibré, les contributions des effets s’additionnent pour redonner chaque moyenne.
+:::
+
+## Quiz
+
+1. Les quatre moyennes restent identiques, mais chaque cellule compte maintenant 80 étudiants. Que devient H pour l’interaction ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Elle double. Le facteur de variance passe de 4/40 à 4/80. Son inverse passe de 10 à 20.
+:::
+
+2. Pourquoi utilise-t-on la même matrice E pour tester la méthode, la rétroaction et l’interaction ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Parce que E vient des écarts entre les étudiants et le centre de leur cellule. Ces écarts ne dépendent pas de l’effet que l’on teste.
+:::
+
+3. Dans H, la case hors diagonale d’un effet à un degré de liberté est négative. Que peut-on en déduire ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+L’effet déplace les deux notes en sens opposés. L’une monte quand l’autre descend.
+:::

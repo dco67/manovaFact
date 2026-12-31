@@ -1,0 +1,135 @@
+# L’étude des méthodes d’enseignement {#sec-etude}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+expo <- ecart_retro("Exposé")
+exer <- ecart_retro("Exercices")
+moyen <- (expo + exer) / 2
+marge_b <- marges(etude, "B")$M
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Reconnaître les facteurs, les cellules et l’unité indépendante d’un plan factoriel.
+- Lire un graphique de profils et y repérer un changement de sens.
+- Distinguer trois organisations de cours qui se ressemblent, mais qui demandent des analyses différentes.
+:::
+
+::: {.callout-important title="Idée centrale"}
+Une moyenne générale peut cacher deux mouvements opposés. Avant de tester quoi que ce soit, on regarde chaque cellule et l’on vérifie qui a été réparti au hasard.
+:::
+
+## Construire le plan
+
+Chaque ligne du fichier représente un étudiant. Le facteur A désigne la méthode, le facteur B le moment de la rétroaction. En croisant deux modalités de A avec deux modalités de B, on obtient quatre **cellules**. Chacune contient ici `r etude$n[1]` étudiants différents. Les deux notes d’une même personne restent ensemble.
+
+```{r}
+#| label: tbl-moyennes
+#| tbl-cap: "Notes moyennes sur 100 dans les quatre cellules."
+tableau(data.frame(Méthode = as.character(etude$cells$A), Rétroaction = as.character(etude$cells$B),
+  Compréhension = v(etude$M[, 1]), Rédaction = v(etude$M[, 2]), Étudiants = as.character(etude$n)))
+```
+
+## Lire avant de calculer
+
+```{r}
+#| label: fig-profils
+#| fig-cap: "Notes moyennes sur 100. Les deux graphiques emploient la même échelle verticale, agrandie pour comparer les écarts."
+#| fig-alt: "En compréhension, les deux lignes montent, celle des exercices davantage. En rédaction, la ligne des exposés descend et celle des exercices monte : elles se croisent."
+#| fig-width: 8.6
+#| fig-height: 4.6
+z <- do.call(rbind, lapply(1:2, function(j) data.frame(etude$cells, y = etude$M[, j], note = colnames(etude$M)[j])))
+z$autre <- ave(z$y, z$B, z$note, FUN = function(x) rev(x))   # valeur de l'autre méthode
+z$pos <- z$y + ifelse(z$y >= z$autre, 1.8, -1.8)           # étiquettes toujours séparées
+ggplot(z, aes(B, y, group = A, colour = A, linetype = A)) +
+  geom_line(linewidth = 1.2) + geom_point(aes(shape = A), size = 3.4) +
+  geom_text(aes(y = pos, label = v(y, 1)), size = 4.4, fontface = "bold", show.legend = FALSE) +
+  facet_wrap(~note) + scale_colour_manual(values = couleurs_methode) +
+  scale_linetype_manual(values = c(Exposé = "22", Exercices = "solid")) + scale_shape_manual(values = c(Exposé = 16, Exercices = 15)) +
+  scale_y_continuous(labels = virgule, limits = c(56, 79)) +
+  labs(x = "Rétroaction", y = "Note moyenne", colour = "Méthode", linetype = "Méthode", shape = "Méthode") + theme_manuel()
+```
+
+Dans la @fig-profils, suivez d’abord la ligne des exposés en rédaction. Le passage à une rétroaction immédiate s’accompagne d’une baisse de `r v(abs(expo[2]), 2)` points. Pour les exercices, la note monte de `r v(exer[2], 2)` points. Une moyenne générale pourrait masquer ces mouvements opposés.
+
+::: {.callout-note title="🖥️ Dans l’application"}
+Ouvrez **Explorer → Profils**. L’app place d’abord la méthode en abscisse. Pour retrouver la @fig-profils, choisissez **Rétroaction** dans le menu **Abscisse** : chaque ligne représente alors une méthode (@fig-app-profils). Les deux dispositions montrent les mêmes moyennes. Elles invitent simplement à poser la question dans un sens ou dans l’autre.
+:::
+
+![L’onglet Profils avec la rétroaction en abscisse. Les barres verticales sont des intervalles de confiance individuels à 95 %.](../captures/profils.png){#fig-app-profils .capture width=66%}
+
+::: {.callout-note title="✏️ À vous"}
+Calculez la variation moyenne en rédaction associée au passage à la rétroaction immédiate. Que diriez-vous à une collègue qui en conclurait que le moment de la rétroaction importe peu ?
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+La moyenne de `r sg(expo[2], 2)` et `r sg(exer[2], 2)` vaut `r v(moyen[2])`. Cette valeur proche de zéro résulte de deux changements opposés. La conclusion dépend de la méthode, et une recommandation unique priverait le comité de l’information la plus utile.
+:::
+
+## Qui a vraiment été réparti au hasard ?
+
+Dans le scénario de l’application, les étudiants travaillent individuellement et chacun reçoit sa condition au hasard. La méthode et la rétroaction sont des facteurs fixes. Nous avons choisi ces deux méthodes et ces deux moments pour les comparer. Le mot *fixe* qualifie les modalités étudiées. Il reste tout à fait possible de répartir les personnes au hasard entre ces modalités.
+
+### Trois cours qui se ressemblent sur papier
+
+| Organisation du cours | Ce qui varie indépendamment | Conséquence |
+|:--|:--|:--|
+| Chaque étudiant reçoit une condition | L’étudiant | Plan du manuel |
+| Une condition par classe entière | La classe assignée | Tenir compte des regroupements |
+| Chaque étudiant essaie les quatre conditions | L’étudiant fournit quatre profils liés | Modéliser les mesures répétées |
+
+Dans le deuxième cours, supposons que la classe qui reçoit les exercices avec rétroaction immédiate dispose aussi du seul enseignant spécialiste de la rédaction. Une différence favorable pourrait tenir à cet enseignant. Ajouter vingt étudiants dans cette même classe préciserait sa moyenne sans départager ces deux explications. Il faudrait, par exemple, répartir plusieurs classes indépendantes par condition et réfléchir à l’affectation des enseignants.
+
+Dans le troisième cours, le même étudiant fournit huit notes. Une personne très habile peut rester au-dessus de la moyenne dans les quatre conditions. Le changement qui se produit chez cette personne ne se mesure pas avec l’erreur de quatre groupes indépendants. Il faut aussi considérer l’ordre de passage et l’apprentissage accumulé.
+
+### Contrôler son fichier
+
+Dans **Explorer → Données**, vérifiez les quatre effectifs et l’ordre de grandeur des notes. Elles vont ici de `r min(donnees[["Compréhension"]])` à `r max(donnees[["Compréhension"]])` en compréhension et de `r min(donnees[["Rédaction"]])` à `r max(donnees[["Rédaction"]])` en rédaction. Puis ouvrez le CSV. Il contient une colonne *Abandon* en plus des deux facteurs et des deux notes. Les résultats des étudiants marqués « Oui » restent intentionnellement disponibles pour l’expérience du @sec-desequilibre.
+
+::: {.callout-tip title="Point de vigilance"}
+Deux lignes ayant les mêmes facteurs et les mêmes notes peuvent représenter deux étudiants distincts. Sans identifiant individuel ni registre de collecte, on ne peut pas décider de les dédupliquer sur cette seule ressemblance.
+:::
+
+## Laboratoire
+
+Dans l’application, gardez l’**étude guidée** et ouvrez **Explorer → Données**.
+
+1. À partir du premier tableau, calculez l’effet de la rétroaction immédiate sur la **compréhension** pour chaque méthode, puis la moyenne de ces deux effets.
+2. En haut de la page, choisissez l’effet **Rétroaction**. Retrouvez votre moyenne dans le tableau **Moyennes marginales de l’effet choisi**.
+3. Comparez avec la rédaction. Pour laquelle des deux notes la moyenne marginale est-elle la plus trompeuse ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+1. L’effet vaut `r sg(expo[1])` pour les exposés et `r sg(exer[1])` pour les exercices. Leur moyenne est `r sg(moyen[1], 4)`.
+2. Les moyennes marginales sont `r v(marge_b[1, 1], 4)` (différée) et `r v(marge_b[2, 1], 4)` (immédiate). L’app les arrondit. Leur différence redonne `r sg(diff(marge_b[, 1]), 4)`.
+3. Pour la rédaction. En compréhension, les deux effets ont le même signe et la moyenne donne au moins le bon sens. En rédaction, elle vaut `r v(moyen[2])` alors qu’aucune des deux méthodes ne montre un changement voisin de zéro.
+:::
+
+Pour aller plus loin, répondez aux situations 1 et 2 de **Laboratoire → Prédictions**. Elles reprennent ce piège avec d’autres nombres.
+
+::: {.callout-important title="À retenir"}
+- Une cellule réunit les personnes ayant la même combinaison de modalités.
+- L’unité à compter est celle qui a été affectée indépendamment : ici, l’étudiant.
+- Des lignes non parallèles suggèrent une interaction. Un test dira si l’écart dépasse le hasard.
+- « Fixe » qualifie les modalités choisies, « au hasard » la répartition des personnes.
+- Classes entières et mesures répétées demandent un autre modèle.
+:::
+
+## Quiz
+
+1. Le fichier contient `r nrow(donnees)` lignes et deux notes par ligne. Combien d’observations indépendantes l’analyse compte-t-elle ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+`r nrow(donnees)`, une par étudiant. Les deux notes d’une même personne sont liées et forment un seul profil.
+:::
+
+2. Quatre classes entières reçoivent chacune une combinaison de méthode et de rétroaction. Ajouter 20 étudiants à chaque classe règle-t-il le problème ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Non. La moyenne de chaque classe serait plus précise, mais il n’y aurait toujours qu’une classe par condition. On ne pourrait pas séparer l’effet de la condition de celui de la classe ou de l’enseignant.
+:::
+
+3. Sur un graphique de profils, les deux lignes montent, mais l’une plus vite que l’autre. Faut-il qu’elles se croisent pour parler d’interaction ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Non. Une différence de pente suffit. C’est le cas en compréhension dans la @fig-profils. Le croisement ajoute une information : le classement des méthodes change selon le contexte.
+:::

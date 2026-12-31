@@ -1,0 +1,35 @@
+\usepackage{needspace}
+\usepackage{eso-pic}
+% Lettres grecques et signes (λ, η, ≥) absents de Latin Modern Roman : repli sur
+% Latin Modern Math. Émojis des encadrés : Segoe UI Emoji (Windows) ou Noto Color
+% Emoji (Linux). Sans police d'émojis, le document compile et ils sont omis.
+\IfFontExistsTF{Segoe UI Emoji}{\def\policeemoji{"Segoe UI Emoji:mode=harf;"}}{%
+  \IfFontExistsTF{Noto Color Emoji}{\def\policeemoji{"Noto Color Emoji:mode=harf;"}}{\def\policeemoji{}}}
+\directlua{luaotfload.add_fallback("repli", {"file:latinmodern-math.otf:mode=harf;", \policeemoji})}
+\setmainfont{Latin Modern Roman}[RawFeature={fallback=repli}]
+\setsansfont{Latin Modern Sans}[RawFeature={fallback=repli}]
+% Les captures d'écran restent dans la largeur du texte
+\setkeys{Gin}{keepaspectratio}
+\setlength{\emergencystretch}{2em}
+\setkomafont{disposition}{\normalfont\sffamily\bfseries}
+\RedeclareSectionCommand[beforeskip=1.2\baselineskip,afterskip=1.4\baselineskip]{chapter}
+\renewcommand{\partformat}{Partie~\thepart}
+% Table des matières sur une page
+\DeclareTOCStyleEntry[beforeskip=1.1em plus .2em]{tocline}{part}
+\DeclareTOCStyleEntry[beforeskip=.35em plus .1em]{tocline}{chapter}
+% Une figure peut partager la page avec du texte
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.85}
+% Titres plus près de leur texte ; les figures ne passent pas dans la section suivante.
+\RedeclareSectionCommands[beforeskip=1.1\baselineskip plus .3\baselineskip,afterskip=.3\baselineskip]{section,subsection}
+\usepackage[section]{placeins}
+% Un tableau court reste d'un seul tenant : longtable demande d'abord la place.
+\AtBeginEnvironment{longtable}{\needspace{9\baselineskip}}
+\renewcommand{\maketitle}{%
+  \begin{titlepage}
+    \thispagestyle{empty}
+    \AddToHookNext{shipout/background}{%
+      \put(\dimexpr\paperwidth/2\relax,\dimexpr-\paperheight/2\relax){%
+        \makebox(0,0){\includegraphics[width=\paperwidth]{images/cover.png}}}}
+    \null
+  \end{titlepage}}

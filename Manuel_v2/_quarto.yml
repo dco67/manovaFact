@@ -1,0 +1,95 @@
+# Adresse de l'application. Elle sert à la page d'accueil, à l'annexe sur les
+# écrans et aux encadrés « Dans l'application » (voir typographie.lua). Si elle
+# change, corrigez aussi le lien de « sidebar », plus bas, et index.qmd.
+application: "https://shiny.dcstats.org/manovaFact/"
+project:
+  type: book
+  output-dir: _book
+  execute-dir: project
+  resources:
+    - donnees/*.csv
+    - R/*.R
+lang: fr
+bibliography: references.bib
+csl: apa.csl
+filters:
+  - at: pre-ast
+    path: typographie.lua
+book:
+  title: "L’analyse de variance multivariée factorielle"
+  subtitle: "Comprendre, expérimenter et interpréter les effets multivariés"
+  author: Daniel Coulombe
+  output-file: Manuel_MANOVA_factorielle
+  downloads: [pdf, epub]
+  sidebar:
+    style: docked
+    search: true
+    header: "[🖥️ Ouvrir l’application](https://shiny.dcstats.org/manovaFact/){.lien-app target=\"_blank\"}"
+  page-footer:
+    left: "Daniel Coulombe"
+    right: "[dcstats.org](https://dcstats.org)"
+  chapters:
+    - index.qmd
+    - part: "Poser la question"
+      chapters:
+        - chapitres/01-pourquoi-manova.qmd
+        - chapitres/02-etude-guidee.qmd
+        - chapitres/03-vecteurs.qmd
+        - chapitres/04-covariances.qmd
+    - part: "Construire le test"
+      chapters:
+        - chapitres/05-matrices-h-e.qmd
+        - chapitres/06-criteres.qmd
+        - chapitres/07-postulats.qmd
+    - part: "Interpréter les résultats"
+      chapters:
+        - chapitres/08-interactions.qmd
+        - chapitres/09-decomposition.qmd
+        - chapitres/10-plans-desequilibres.qmd
+        - chapitres/11-suivis-et-intervalles.qmd
+        - chapitres/12-dimensions.qmd
+    - part: "Planifier et communiquer"
+      chapters:
+        - chapitres/13-puissance.qmd
+        - chapitres/14-redaction.qmd
+        - chapitres/15-etudes-de-cas.qmd
+    - references.qmd
+  appendices:
+    - corriges/corriges-cas.qmd
+    - annexes/ecrans.qmd
+    - annexes/A-calculs.qmd
+    - annexes/B-glossaire.qmd
+crossref:
+  appendix-title: "Annexe"
+language:
+  crossref-ch-prefix: "chapitre"
+  crossref-apx-prefix: "annexe"
+  crossref-fig-prefix: "figure"
+  crossref-tbl-prefix: "tableau"
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    cover-image: images/cover.png
+    cover-image-alt: "L’analyse de variance multivariée factorielle, de Daniel Coulombe."
+    toc-depth: 2
+  epub:
+    cover-image: images/cover.png
+    css: styles.css
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrreprt
+    papersize: letter
+    fontsize: 11pt
+    geometry: 'top=0.8in,bottom=0.8in,left=0.85in,right=0.85in'
+    toc-depth: 1
+    fig-pos: '!htbp'
+    colorlinks: true
+    include-in-header: preamble.tex
+toc: true
+number-sections: true
+callout-icon: false
+execute:
+  echo: false
+  warning: false
+  message: false

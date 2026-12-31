@@ -1,0 +1,133 @@
+# Quatre façons de résumer un effet {#sec-criteres}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+s3 <- analyser(echantillon(c(3, 2), 30, .3, c(A = .3)))
+rac <- s3$axes$A$lambda
+q4 <- s3$tab[s3$tab$Effet == "A", ]
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Dire ce que mesure une racine caractéristique et combien un effet peut en avoir.
+- Calculer les quatre critères à partir des racines.
+- Lire correctement la borne que l’application affiche pour Roy.
+:::
+
+::: {.callout-important title="Idée centrale"}
+Une racine mesure la force d’un effet dans une direction. Les quatre critères résument les mêmes racines, chacun à sa façon.
+:::
+
+Pour une combinaison donnée des notes, on peut calculer un rapport entre variation associée à l’effet et variation résiduelle. La première **racine caractéristique** est le plus grand rapport atteignable. Les suivantes décrivent les directions restantes, choisies pour ne pas répéter la première information résiduelle.
+
+Il y a au plus s racines utiles, où s est le plus petit des deux nombres suivants, le nombre de VD et les degrés de liberté de l’effet. Ici, chaque effet possède un seul degré de liberté. Avec deux notes et une seule racine, les quatre critères conduisent à la même décision.
+
+| Critère | Opération sur les racines λ | Indice favorable à un effet |
+|:--|:--|:--|
+| Pillai | Somme des λ/(1 + λ) | Grand |
+| Wilks | Produit des 1/(1 + λ) | Petit |
+| Hotelling-Lawley | Somme des λ | Grand |
+| Roy | Plus grand λ | Grand |
+
+## Pourquoi privilégier Pillai ?
+
+Ces critères datent des années 1930 à 1950 [@wilks1932; @lawley1938; @roy1953; @pillai1955]. Le nom de Hotelling rappelle sa généralisation du test de Student à plusieurs réponses [-@hotelling1931].
+
+Une racine très grande contribue pour moins de un à la trace de Pillai. D’autres directions peuvent donc encore compter. Nous fixons le critère avant l’analyse pour éviter de choisir celui qui donne la plus petite valeur p. Dans les simulations d’@olson1974, il s’est montré le plus robuste des critères comparés. Cette robustesse a des limites, que vous explorerez au @sec-postulats.
+
+Dans **Analyser → MANOVA**, sélectionnez l’interaction. La racine vaut environ 0,06819. Pillai vaut 0,06384 et Wilks 0,93616.
+
+::: {.callout-note title="✏️ À vous"}
+Pour deux racines de 0,60 et 0,20, calculez les quatre critères. Si l’application affiche pour Roy une borne p ≥ 0,0198, pouvez-vous conclure au seuil de 5 % ? Et pour p ≥ 0,0612 ?
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Pillai vaut 0,375 + 0,1667 = 0,5417. Wilks vaut 1/1,92 = 0,5208. Hotelling-Lawley vaut 0,80 et Roy 0,60. Une borne inférieure de 0,0198 autorise des valeurs p de part et d’autre de 0,05. Une borne de 0,0612 exclut le rejet à 5 %.
+:::
+
+## Quand les critères ne racontent plus la même histoire
+
+Imaginons un facteur à trois méthodes et deux notes. L’équipe compare deux expériences. Dans la première, un seul contraste sépare les groupes. Dans la seconde, deux contrastes indépendants au sens de la géométrie résiduelle apportent de l’information. Gardons la somme des racines égale à 0,80. La @fig-racines représente ces deux situations.
+
+```{r}
+#| label: fig-racines
+#| fig-cap: "Trois groupes de même taille dans un plan où la dispersion résiduelle est la même dans toutes les directions. À gauche, les centres sont alignés : une seule racine compte. À droite, ils forment un triangle : deux racines comptent. Les cercles ont un rayon d’un écart type."
+#| fig-alt: "À gauche, trois losanges alignés entourés de cercles. À droite, trois losanges disposés en triangle, entourés de cercles de même taille."
+#| fig-width: 8.6
+#| fig-height: 4.3
+# Effectifs élevés : racine = moyenne des carrés des coordonnées des trois centres.
+a <- sqrt(.8 * 3 / 2); r <- sqrt(.8); an <- pi / 2 + (0:2) * 2 * pi / 3
+ce <- rbind(data.frame(x = c(-a, 0, a), y = 0, cas = "Racines 0,80 et 0"), data.frame(x = r * cos(an), y = r * sin(an), cas = "Racines 0,40 et 0,40"))
+ce$cas <- factor(ce$cas, unique(ce$cas)); ce$g <- rep(c("A1", "A2", "A3"), 2)
+u <- seq(0, 2 * pi, length.out = 120)
+cer <- do.call(rbind, lapply(1:6, function(i) data.frame(x = ce$x[i] + cos(u), y = ce$y[i] + sin(u), cas = ce$cas[i], g = ce$g[i])))
+ggplot(ce, aes(x, y)) + geom_polygon(data = cer, aes(group = g, fill = g, colour = g), alpha = .12) + geom_point(aes(colour = g), shape = 18, size = 5) +
+  geom_text(aes(label = g), vjust = -1.2, size = 4.4, fontface = "bold", colour = encre) + facet_wrap(~cas) + coord_equal() +
+  scale_fill_manual(values = c(bleu, orange, vert)) + scale_colour_manual(values = c(bleu, orange, vert)) + scale_x_continuous(labels = virgule) + scale_y_continuous(labels = virgule) +
+  labs(x = "Direction 1", y = "Direction 2") + theme_manuel() + theme(legend.position = "none")
+```
+
+| Racines | Pillai | Wilks | Hotelling-Lawley | Roy |
+|:--|--:|--:|--:|--:|
+| 0,80 et 0 | 0,444 | 0,556 | 0,800 | 0,800 |
+| 0,40 et 0,40 | 0,571 | 0,510 | 0,800 | 0,400 |
+
+Roy attribue la valeur la plus élevée à la première expérience. La somme de Hotelling-Lawley reste la même. Pillai est plus élevé dans la seconde, où chaque direction contribue 0,40/1,40. Wilks y est plus petit. Rappelez-vous que le sens de lecture de Wilks est inversé.
+
+### La statistique et son étalonnage
+
+On ne peut pas déduire du tableau que 0,800 chez Roy fournit davantage de preuves que 0,444 chez Pillai. Les deux statistiques n’ont ni la même échelle ni la même distribution sous l’hypothèse nulle. Les degrés de liberté et la taille résiduelle entrent dans la transformation en F.
+
+Pour reproduire une situation à plusieurs racines, simulez trois modalités de A, deux de B et deux VD. Sélectionnez A. Selon la structure de population, une direction peut rester faible. Deux racines sont possibles, sans garantie qu’elles soient toutes deux importantes.
+
+::: {.callout-tip title="Lecture critique"}
+Une borne inférieure de 0,0198 est compatible avec une vraie valeur p de 0,03 comme avec 0,20. Une borne de 0,0612 exclut toutes les valeurs inférieures à 0,05. Dans aucun de ces cas la borne ne vous donne la valeur exacte. Conservez dans le rapport le critère que vous aviez choisi avant de regarder les quatre résultats.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+Dans **Analyser → MANOVA**, choisissez l’interaction en haut de la page, puis **Quatre tests · effet choisi** (@fig-app-quatre). Avec une seule racine, les quatre lignes donnent le même F et la même valeur p. La liste des racines se trouve dans **Analyser → Dimensions**.
+:::
+
+![Les quatre critères pour l’interaction de l’étude guidée.](../captures/quatre-tests.png){#fig-app-quatre .capture width=78%}
+
+## Laboratoire
+
+Choisissez **Simulation**. Réglez A à trois modalités, B à deux, 2 VD, 30 observations par cellule et la graine 2026. Gardez une corrélation de 0,30, choisissez le profil **Même direction** et mettez toutes les amplitudes à zéro sauf A, à 0,30. Choisissez l’effet **A** en haut de la page.
+
+1. Relevez les deux racines dans **Analyser → Dimensions**. Pourquoi la seconde est-elle si faible ?
+2. Recalculez la trace de Pillai à la main, puis vérifiez-la dans **Quatre tests · effet choisi**.
+3. Que signale l’app à propos de Roy ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+1. Les racines valent `r v(rac[1])` et `r v(rac[2])`. Le simulateur a placé les trois centres sur une même droite. La seconde direction ne contient que des fluctuations d’échantillonnage. C’est le panneau de gauche de la @fig-racines.
+2. `r v(rac[1])`/`r v(1 + rac[1])` + `r v(rac[2])`/`r v(1 + rac[2])` = `r v(q4$Valeur[q4$Test == "Pillai"])`.
+3. Avec deux racines possibles, le F affiché pour Roy est une borne supérieure et sa valeur p une borne inférieure. On ne peut pas la comparer directement aux trois autres.
+:::
+
+::: {.callout-important title="À retenir"}
+- Le nombre de racines ne dépasse ni le nombre de VD ni les degrés de liberté de l’effet.
+- Avec une seule racine, les quatre critères mènent à la même décision.
+- Pillai tient compte de toutes les directions. Roy ne retient que la plus forte.
+- Pour Wilks, une petite valeur est favorable à un effet.
+- Le critère se choisit avant de voir les résultats.
+:::
+
+## Quiz
+
+1. Un facteur a quatre modalités et l’étude mesure deux VD. Combien de racines utiles l’effet peut-il avoir ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Deux. L’effet a trois degrés de liberté, mais il n’y a que deux VD. On retient le plus petit nombre.
+:::
+
+2. Wilks vaut 0,98 pour un effet. L’effet paraît-il fort ou faible dans l’échantillon ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Faible. Wilks se rapproche de 1 quand l’effet sépare peu les groupes.
+:::
+
+3. Un collègue rapporte Roy parce que c’est le critère qui lui donne la plus petite valeur p. Que lui répondez-vous ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Choisir après coup le critère le plus favorable augmente le risque de fausse alerte. De plus, dès que deux racines sont possibles, la valeur p de Roy affichée ici est une borne inférieure.
+:::

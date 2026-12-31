@@ -1,0 +1,194 @@
+# Prévoir les chances de détection {#sec-puissance}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+tailles <- c(10, 20, 40, 80)
+puis <- lapply(tailles, function(n) taux(repeter(c(2, 2, 2), n, 500, a = c(ABC = .15))[, "A:B:C"]))
+m3 <- lapply(c("oppose", "commun"), function(p) lapply(c(0, .8), function(r) taux(repeter(c(2, 2), 20, 250, r, c(A = .15), profil = p)[, "A"])))
+guide <- repeter(c(2, 2), 20, 250, .3, c(B = .1), graine = 17, profil = "varie")
+g17 <- analyser(echantillon(c(2, 2), 20, .3, c(B = .1), graine = 17, profil = "varie"))
+gA <- taux(guide[, "A"]); gB <- taux(guide[, "B"])
+dit <- function(t) paste0(pct(t$p), " (", pct(t$inf), " à ", pct(t$sup), ")")
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Reconnaître une erreur de type I et une erreur de type II.
+- Estimer une puissance par simulation et donner son incertitude.
+- Distinguer un taux de détection d’un risque de fausse alerte.
+- Choisir un effectif en faisant varier une hypothèse à la fois.
+:::
+
+::: {.callout-important title="Idée centrale"}
+Un plan n’a pas une puissance unique. Il a une puissance pour un effet donné, avec une dispersion et des corrélations données.
+:::
+
+## Deux façons de se tromper
+
+Un test peut rejeter une hypothèse nulle qui est vraie. C’est l’**erreur de type I**, la fausse alerte. Il peut aussi laisser passer un effet qui existe. C’est l’**erreur de type II**, l’effet manqué.
+
+| Dans la population | Le test rejette | Le test ne rejette pas |
+|:--|:--|:--|
+| L’effet est nul | Erreur de type I | Bonne décision |
+| L’effet existe | Bonne décision | Erreur de type II |
+
+La puissance est la probabilité de rejeter quand l’effet existe. Si elle vaut 80 %, le risque de type II vaut 20 %. Dans une vraie recherche, on ignore dans quelle ligne du tableau on se trouve. Une simulation permet de le savoir, puisque nous fixons nous-mêmes la population.
+
+::: {.callout-note title="✏️ À vous"}
+Dans le panneau de gauche, choisissez **Simulation**. Ouvrez **Laboratoire → Population et puissance**, puis cliquez sur **Charger le cas guidé**. Le plan compte 20 personnes par cellule. La carte **Effet réel et décision de Pillai** affiche les résultats sans montrer la population.
+
+1. Quelles décisions prenez-vous pour A et pour B au seuil de 5 % ?
+2. Selon vous, lequel de ces deux effets existe dans la population ? Écrivez votre réponse.
+3. Cochez **Révéler la population et les erreurs**.
+4. Répétez le plan 250 fois. À quelle fréquence A et B sont-ils rejetés ?
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+On rejette pour A (p = `r pval(pil(g17, "A")$p)`) et on ne rejette pas pour B (p = `r pval(pil(g17, "B")$p)`). La population dit le contraire : A est sans effet et B en a un. Le premier résultat est une erreur de type I, le second une erreur de type II.
+
+![](../captures/decisions.png){.capture width=78% fig-alt="La carte Effet réel et décision de Pillai après révélation. A est une erreur de type I, B une erreur de type II."}
+
+Sur 250 échantillons, A est rejeté `r gA$n` fois, soit `r pct(gA$p)`. C’est le risque annoncé par le seuil de 5 %. B est rejeté `r gB$n` fois, soit `r pct(gB$p)`. L’effet existe, mais ce plan le manque environ trois fois sur quatre.
+
+Ce tirage a été choisi pour surprendre. Il montre qu’une très petite valeur p peut accompagner un effet nul. Il montre aussi qu’un test muet ne prouve rien quand la puissance est faible.
+:::
+
+## Comparer à risque comparable
+
+Dans **Laboratoire → Missions et démonstration**, choisissez quatre VD. Chaque procédure voit les mêmes 1 000 échantillons. Pour les ANOVA, le succès signifie qu’au moins une note conduit à un rejet. Pour Pillai, il s’agit du rejet global de l’effet A.
+
+| Situation | ANOVA brutes | Holm | Pillai |
+|:--|--:|--:|--:|
+| Aucun effet | 17,0 % | 4,7 % | 5,0 % |
+| Effets opposés, VD très corrélées | 63,2 % | 29,9 % | 96,7 % |
+| Une VD touchée, VD indépendantes | 90,7 % | 74,8 % | 70,3 % |
+
+Sous l’hypothèse nulle, les ANOVA brutes donnent 170 fausses alertes sur 1 000. Leur taux de détection élevé dans la dernière ligne se paie donc par un risque accru. Comparez surtout les colonnes Holm et Pillai.
+
+Si deux notes montent généralement ensemble, leur différence varie peu. Un effet qui les déplace en sens opposés devient facile à distinguer dans cette direction. Si une seule note change et que les autres sont indépendantes, inclure toutes les dimensions peut réduire la puissance.
+
+## Concevoir une étude
+
+Fixez un effet jugé utile, une dispersion et des corrélations plausibles. Faites varier uniquement l’effectif par cellule dans **Population et puissance**. Pour chaque taille, consignez le nombre de rejets et l’intervalle de simulation. Répétez ensuite avec une hypothèse moins optimiste.
+
+::: {.callout-note title="✏️ À vous"}
+Sur 500 tirages, 400 rejets donnent 80 %. À l’aide de la formule $\sqrt{p(1-p)/500}$, estimez l’erreur type. Est-il prudent de garantir 80 % de puissance ?
+:::
+
+::: {.callout-tip collapse="true" title="Réponse"}
+L’erreur type vaut environ 0,0179, soit 1,79 point de pourcentage. Une approximation à 95 % donne 76,5 à 83,5 %. L’incertitude sur les hypothèses de population vient s’ajouter à celle des tirages.
+:::
+
+## Un plan de puissance que vous pouvez reproduire
+
+Nous voulons détecter une interaction triple dans un plan 2 × 2 × 2. Combien d’étudiants faut-il prévoir ? La question exige d’abord de fixer l’effet à détecter. Ici, la cible est une interaction pure d’amplitude 0,15 dans le simulateur. Cet exemple n’établit aucune équivalence entre 0,15 et cinq points scolaires.
+
+Choisissez deux VD, une corrélation résiduelle de 0,30, le profil **Même direction** et la graine 2026. Gardez une distribution normale, des covariances égales, un déséquilibre nul et le type III. Placez toutes les amplitudes à zéro sauf A × B × C. Demandez 500 nouveaux échantillons par taille.
+
+```{r}
+#| label: fig-puissance
+#| fig-cap: "Fréquence de rejet de l’interaction triple et intervalles binomiaux exacts à 95 %. Le trait orange indique une puissance visée de 80 %."
+#| fig-alt: "La fréquence passe de 32 % à 10 personnes par cellule à 51 % à 20, 85 % à 40 et 99 % à 80."
+#| fig-width: 8.2
+#| fig-height: 4.6
+z <- data.frame(n = tailles, do.call(rbind, lapply(puis, as.data.frame))); names(z) <- c("n", "rejets", "p", "inf", "sup")
+ggplot(z, aes(n, p)) + geom_hline(yintercept = .8, colour = orange, linetype = 2, linewidth = .9) + geom_line(colour = vert, linewidth = 1.1) +
+  geom_errorbar(aes(ymin = inf, ymax = sup), width = .035, colour = vert, linewidth = .9) + geom_point(colour = vert, size = 4) +
+  geom_text(aes(label = pct(p)), hjust = c(-.2, -.35, 1.35, .5), vjust = c(1.7, 1.2, -.3, -1.4), size = 4.5, fontface = "bold", colour = encre) +
+  scale_x_log10(breaks = tailles) + scale_y_continuous(labels = function(x) paste0(100 * x, " %"), limits = c(0, 1.1), breaks = seq(0, 1, .2)) +
+  labs(x = "Étudiants par cellule (échelle de doublement)", y = "Rejets sur 500 tirages") + theme_manuel()
+```
+
+| Par cellule | Total | Rejets | Puissance estimée | Intervalle à 95 % |
+|--:|--:|--:|--:|:--|
+| 10 | 80 | 158 | 31,6 % | 27,5 à 35,9 % |
+| 20 | 160 | 257 | 51,4 % | 46,9 à 55,9 % |
+| 40 | 320 | 426 | 85,2 % | 81,8 à 88,2 % |
+| 80 | 640 | 496 | 99,2 % | 98,0 à 99,8 % |
+
+Quarante personnes par cellule constituent la première taille **parmi celles essayées** qui satisfait notre objectif. Pour rechercher la plus petite taille convenable, explorez les valeurs entre 20 et 40. Répétez près de la frontière avec des graines éloignées. La précision de la courbe reste conditionnelle au scénario choisi.
+
+## Une expérience de sensibilité avant de recruter
+
+Le comité peut accueillir 320 personnes. D’après la @fig-puissance, cette capacité paraissait suffisante. Que se passerait-il si la véritable interaction était plus faible ? Établissez une petite grille où chaque ligne modifie une seule hypothèse.
+
+| Scénario | Modification par rapport au plan de référence | Question |
+|:--|:--|:--|
+| Référence | 40 par cellule et amplitude 0,15 | Reproduisez-vous 426 rejets ? |
+| Effet plus faible | Amplitude 0,10 | Le plan reste-t-il assez sensible ? |
+| Réponses proches | Corrélation 0,70 | Que coûte la redondance de deux VD qui bougent ensemble ? |
+| Autre direction | Profil « Signes alternés » à corrélation 0,30 | La séparation devient-elle plus facile ? |
+| Contrôle | Amplitude nulle | Le taux revient-il près de 5 % ? |
+
+### Ce qu’il faut tenir fixe
+
+Conservez les modalités, la taille, les distributions et le nombre de tirages. Si vous utilisez la même graine pour deux amplitudes, le générateur peut réemployer les mêmes fluctuations aléatoires. C’est utile pour isoler une différence. Les fréquences qui en résultent ne constituent alors pas deux estimations indépendantes.
+
+Dans le scénario de contrôle, tous les effets sont nuls. Les rejets comptent des fausses alertes. Un taux bas ne signifie pas qu’il faudrait agrandir l’échantillon pour « améliorer la puissance » de ce scénario.
+
+### Prévoir les pertes
+
+Pour obtenir en moyenne 40 observations exploitables par cellule avec 15 % de pertes indépendantes, divisez 40 par 0,85. Arrondir vers le haut conduit à 48 inscriptions par cellule, soit 384 au total. Même avec cette marge, certaines cellules peuvent en conserver moins de 40. Si les abandons sont liés aux résultats, recruter davantage ne suffit pas à corriger le biais.
+
+::: {.callout-tip title="Décision"}
+Donnez au comité deux chiffres distincts, le nombre de dossiers nécessaires à l’analyse et le nombre d’inscriptions envisagé. Ajoutez l’hypothèse qui vous paraît la plus fragile et la conséquence qu’aurait sa violation.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+**Laboratoire → Population et puissance** répète le plan et compte les rejets pour chaque effet (@fig-app-rep). La colonne **Quantité** vous dit comment lire la fréquence : un risque de type I si l’effet est nul dans la population, une puissance s’il existe. Dans **Prédictions**, la situation 7 ajoute des VD à une étude, et la situation 10 compare deux tirages de la même population.
+:::
+
+![Le plan de référence avec 40 étudiants par cellule. L’interaction triple est rejetée 426 fois sur 500.](../captures/repetition.png){#fig-app-rep .capture width=84%}
+
+## Laboratoire
+
+Dans **Laboratoire → Missions et démonstration**, chargez la mission **Corrélation et puissance**. L’effet de A déplace les deux VD en sens opposés, et la corrélation vaut 0.
+
+1. Dans **Population et puissance**, répétez le plan 250 fois. Relevez la fréquence pour A.
+2. Portez la corrélation résiduelle à 0,80, sans rien changer d’autre. Avant de répéter le plan, prédisez le résultat.
+3. Remplacez **Signes alternés** par **Même direction**. Que devient la puissance pour les deux corrélations ? Reliez votre réponse à la @fig-ellipses.
+
+::: {.callout-tip collapse="true" title="Réponse"}
+```{r}
+tableau(data.frame(Profil = c("Signes alternés", "Même direction"), `Corrélation de 0` = sapply(m3, function(x) dit(x[[1]])), `Corrélation de 0,80` = sapply(m3, function(x) dit(x[[2]])), check.names = FALSE), "lrr")
+```
+
+1. `r pct(m3[[1]][[1]]$p)` des études détectent A.
+2. La corrélation rend l’effet beaucoup plus visible : `r pct(m3[[1]][[2]]$p)`. La différence entre les deux VD varie très peu d’une personne à l’autre, et c’est elle que l’effet déplace.
+3. Dans la même direction, la puissance estimée baisse. Les deux VD se répètent, et la somme devient plus variable. Ce sont les flèches orange et verte de la @fig-ellipses. La taille des groupes et l’amplitude n’ont pas changé.
+:::
+
+::: {.callout-important title="À retenir"}
+- Une puissance s’énonce toujours avec l’effet, la dispersion, les corrélations et l’effectif supposés.
+- Un seul échantillon ne dit pas si la décision est juste. La fréquence des erreurs se juge sur des répétitions.
+- Une fréquence simulée a son propre intervalle.
+- Pour un effet nul, la fréquence de rejet est un risque d’erreur et non une puissance.
+- On compare les procédures à risque comparable.
+- Les pertes prévues s’ajoutent à l’effectif nécessaire. Elles ne corrigent pas un biais d’abandon.
+:::
+
+## Quiz
+
+1. Dans une simulation sans effet, on obtient 26 rejets sur 500. Un collègue parle d’une puissance de 5,2 %. Que corrigez-vous ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+C’est une estimation du risque de fausse alerte. On parle de puissance lorsque l’effet existe dans la population.
+:::
+
+2. L’analyse demande 40 dossiers complets par cellule. On prévoit 20 % de pertes indépendantes des résultats. Combien d’inscriptions faut-il viser par cellule ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+40 / 0,80 = 50 inscriptions, pour conserver 40 dossiers en moyenne.
+:::
+
+3. Une étude a une puissance de 85 % pour une amplitude de 0,15. Elle ne détecte rien. Peut-on conclure que l’effet est nul ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Non. L’effet peut être plus petit que celui prévu. Même pour l’amplitude supposée, 15 % des études de ce genre ne détecteraient rien. Regardez l’intervalle autour de l’écart.
+:::
+
+4. Un effet présent est rejeté dans 24 % des échantillons simulés. Quel est le risque de type II estimé ? Que feriez-vous avant de lancer l’étude ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Environ 76 %. L’étude manquerait l’effet trois fois sur quatre. On peut augmenter l’effectif, réduire le bruit des mesures ou renoncer à chercher un effet aussi petit.
+:::

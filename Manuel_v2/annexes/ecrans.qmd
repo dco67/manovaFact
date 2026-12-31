@@ -1,0 +1,194 @@
+# Lire les écrans de l’application {#sec-ecrans}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+```
+
+```{=latex}
+\begingroup\renewcommand{\arraystretch}{1.22}
+```
+
+Cette annexe parcourt l’application [**MANOVA factorielle**]({{< meta application >}}){target="_blank"} onglet par onglet. Gardez-la à portée de main pendant vos premières séances. La dernière colonne des tableaux renvoie au chapitre qui explique la notion.
+
+## Se repérer
+
+L’écran a trois zones.
+
+- **Le panneau de gauche** choisit les données : l’étude guidée, une simulation ou votre propre fichier.
+- **La barre du haut** rappelle le plan, l’effectif et le nombre de VD. Son menu **Effet à étudier** commande la plupart des onglets. Vérifiez-le avant de lire un résultat.
+- **Les onglets** vont de la description à l’analyse, puis au laboratoire et à la rédaction. Ceux qui portent la mention « approfondissement » peuvent attendre.
+
+::: {.callout-tip title="Un résultat vous échappe ?"}
+Presque chaque carte de résultats a un bouton **Aide**. La fenêtre qui s’ouvre a quatre volets. **Comprendre** explique l’idée avec un petit exemple. **Lire l’écran** décrit chaque colonne et chaque symbole. **Interpréter** commente les nombres affichés, pour toutes les VD, et propose une phrase à adapter pour votre rapport. **Attention** signale l’erreur la plus fréquente, l’étape suivante et le chapitre à relire, avec un lien vers ce manuel. Avec l’étude guidée, un encadré jaune en haut de l’onglet vous pose aussi une question. Répondez avant de l’ouvrir.
+:::
+
+## Régler une simulation
+
+| Réglage | Ce qu’il change | Chapitre |
+|:-------------------|:---------------------------------------------------------|:--------|
+| Modalités, VD, n / cellule | La taille du plan : de 2 à 4 modalités par facteur, de 2 à 6 VD, de 8 à 200 personnes par cellule. | [-@sec-etude] |
+| Déséquilibre des cellules | À 0, les cellules ont le même effectif. Au-delà, certaines grossissent et d’autres rétrécissent. | [-@sec-desequilibre] |
+| Graine | Le point de départ du hasard. La même graine et les mêmes réglages redonnent les mêmes données. **Nouvel échantillon** passe à la graine suivante. | [-@sec-puissance] |
+| Amplitudes | La force de chaque effet, en écarts types résiduels. Avec deux modalités et le profil Même direction, une amplitude de 0,30 sépare les moyennes de 0,60. Zéro supprime l’effet. | [-@sec-puissance] |
+| Profil des effets | **Même direction** : toutes les VD montent ensemble. **Signes alternés** : une VD monte, la suivante descend. **Directions variées** : chaque effet touche les VD à sa façon. | [-@sec-pourquoi] |
+| Corrélation résiduelle | La liaison entre les VD à l’intérieur des cellules. | [-@sec-covariances] |
+| Covariances, distribution | Des postulats volontairement mis en défaut, pour voir ce qui se dérègle. | [-@sec-postulats] |
+
+: {tbl-colwidths="[24,64,12]"}
+
+## Explorer
+
+| Élément | Comment le lire | Chapitre |
+|:-------------------|:---------------------------------------------------------|:--------|
+| Moyennes et effectifs par cellule | Une ligne par combinaison de modalités. | [-@sec-etude] |
+| Moyennes marginales | Les moyennes de l’effet choisi, à poids égaux. Si les effectifs sont inégaux, l’app ajoute les moyennes brutes, puis celles du type II quand ce type est choisi. | [-@sec-desequilibre] |
+| Profils | Cherchez des lignes non parallèles. Les barres sont des intervalles à 95 %, calculés cellule par cellule. En simulation, **Afficher la population** ajoute les vraies moyennes en pointillés. | [-@sec-interactions] |
+| Distances et quantiles du χ² | Si les résidus suivent la loi normale, les points longent la droite. Quelques points isolés en haut à droite sont des profils inhabituels, à vérifier. | [-@sec-postulats] |
+| Corrélations résiduelles | La liaison entre deux VD une fois retirées les moyennes des cellules. | [-@sec-covariances] |
+
+: {tbl-colwidths="[24,64,12]"}
+
+### Les couches du graphique de Géométrie
+
+| Case à cocher | Ce qui apparaît |
+|:-------------------|:------------------------------------------------------------------|
+| Observations | Une personne par point. Si vous retirez une contribution, les points se déplacent avec leur centre. |
+| Ellipses · Dispersion | La zone où se trouveraient environ 95 % des personnes d’une cellule, sous le modèle normal. Elle décrit les individus. |
+| Ellipses · Confiance de la moyenne | L’incertitude autour du centre de la cellule. Elle rétrécit quand l’effectif augmente. Gardez les centres observés et toutes les contributions pour l’afficher. |
+| Vecteurs | La contribution de l’effet choisi : la flèche part du centre sans cet effet et arrive au centre avec cet effet. |
+| Axes discriminants | Les directions qui séparent le mieux les groupes pour l’effet choisi, avec les deux VD affichées. |
+| Étiquettes | Le numéro des cellules, dans l’ordre du tableau placé sous le graphique. |
+
+: {tbl-colwidths="[28,72]"}
+
+Avec trois facteurs, le menu **Filtrer** n’affiche qu’une modalité du troisième. Voyez les chapitres [-@sec-vecteurs], [-@sec-matrices] et [-@sec-dimensions].
+
+## Analyser
+
+### Les colonnes des tableaux de tests
+
+| Colonne | Ce qu’elle contient | Chapitre |
+|:-------------------|:---------------------------------------------------------|:--------|
+| Valeur | La statistique du critère, par exemple V pour Pillai. | [-@sec-criteres] |
+| F | La valeur convertie en F, pour en tirer une valeur p. | [-@sec-criteres] |
+| ddl effet | Avec Pillai, le nombre de VD multiplié par les degrés de liberté de l’effet. Pour l’interaction de notre étude, 2 × 1 = 2. | [-@sec-interactions] |
+| ddl erreur | L’information disponible pour estimer la variation résiduelle. Ici, 155. On écrit donc F(2, 155). | [-@sec-interactions] |
+| η² partiel multivarié | La taille de l’effet pour l’ensemble des VD, notée V/s au @sec-suivis. | [-@sec-suivis] |
+| η² partiel | La taille de l’effet pour une seule VD. | [-@sec-suivis] |
+| p ajustée (Holm) | La valeur p corrigée pour toutes les lignes de la même famille. | [-@sec-suivis] |
+| p précédée de ≥ | Une borne inférieure, pour Roy. La vraie valeur p est au moins aussi grande. | [-@sec-criteres] |
+| T² | Le T² de Hotelling, qui compare deux profils moyens. C’est le carré d’un t de Student étendu à plusieurs VD. L’app le convertit en F. | [-@sec-decomposition] |
+| p · type I, II, III | La valeur p de Pillai selon la façon de répartir la variation que les facteurs se partagent. | [-@sec-desequilibre] |
+
+: {tbl-colwidths="[24,64,12]"}
+
+### Décomposition
+
+**Ordre de lecture** fixe le facteur que vous comparez en premier. Dans **Effet ou interaction**, le mot « selon » annonce un effet simple : un menu **Fixer** apparaît alors pour choisir le contexte. **VD illustrée** change le graphique et le calcul détaillé. Le test, lui, porte toujours sur toutes les VD.
+
+Sur le graphique, les points colorés entrent dans le calcul et les points gris n’y entrent pas. **Voir les cellules, leurs poids et leurs observations** montre le poids de chaque moyenne et sa contribution au contraste. Les colonnes **IC 95 % inf.** et **IC 95 % sup.** donnent l’intervalle de chaque VD, prise séparément. Le @sec-decomposition refait ce chemin à la main.
+
+### Dimensions
+
+| Élément | Comment le lire |
+|:-------------------|:------------------------------------------------------------------|
+| Racine | La force de l’effet le long de l’axe, notée λ au @sec-criteres. |
+| Part (%) | La place de cet axe parmi les axes du même effet. Une part de 100 % ne veut pas dire que l’effet est fort. Elle indique qu’il n’a qu’une direction. |
+| Corrélation canonique | La même information que la racine, ramenée entre 0 et 1 : la racine carrée de λ/(1 + λ). Pour l’interaction, `r v(sqrt(etude$axes[["A:B"]]$lambda / (1 + etude$axes[["A:B"]]$lambda)))`. |
+| Points et losanges | Les scores des personnes et les centres des groupes sur l’axe. |
+| Poids · axe 1 | Le coefficient de chaque VD dans le calcul du score. |
+| Structure · axe 1 | La corrélation entre chaque VD et le score. |
+
+: {tbl-colwidths="[28,72]"}
+
+Le @sec-dimensions explique pourquoi les poids et les corrélations de structure peuvent avoir des signes contraires.
+
+## Laboratoire
+
+Les onze situations de **Prédictions** ont leurs propres données. Vous pouvez les faire dans l’ordre des chapitres.
+
+| Situation | Idée travaillée | Chapitre |
+|:-------------------|:---------------------------------------------------------|:--------|
+| 1 et 2 | Ce que cache une moyenne marginale. | [-@sec-etude] |
+| 3, 5 et 6 | Le rôle de la corrélation entre les VD. | [-@sec-pourquoi] |
+| 4 | Une interaction double annulée par le troisième facteur. | [-@sec-decomposition] |
+| 7 | Ajouter des VD ne rend pas toujours le test plus sensible. | [-@sec-puissance] |
+| 8 | Un écart détecté, mais trop petit pour être utile. | [-@sec-suivis] |
+| 9 | Trouver la meilleure direction. | [-@sec-dimensions] |
+| 10 | Deux échantillons de la même population, deux décisions. | [-@sec-puissance] |
+| 11 | Le piège des effectifs inégaux. | [-@sec-desequilibre] |
+
+: {tbl-colwidths="[24,64,12]"}
+
+Dans **Population et puissance**, les colonnes se lisent ainsi. Le @sec-puissance les met en pratique.
+
+| Colonne | Ce qu’elle contient |
+|:-------------------|:------------------------------------------------------------------|
+| Population | Ce que vous avez réglé : « Effet nul » ou « Effet présent ». |
+| Décision, Bilan | Le verdict de Pillai au seuil de 5 %, puis sa comparaison avec la population. |
+| Quantité, Fréquence | La part des échantillons où l’effet est rejeté. C’est un risque de type I si l’effet est nul, une puissance s’il est présent. |
+| IC inf., IC sup. | L’intervalle à 95 % autour de cette fréquence. |
+| Erreurs, Type | Le nombre de décisions fausses et leur nature. Pour un effet présent, ce sont les échantillons où il est passé inaperçu. |
+
+: {tbl-colwidths="[28,72]"}
+
+La carte **Moyennes et covariances** montre, pour chaque cellule, la vraie moyenne (croix) et l’intervalle obtenu dans l’échantillon. **Vos derniers lancements** garde les six plus récentes répétitions, pour comparer deux réglages.
+
+## Analyser vos propres données {#sec-importer}
+
+### Préparer le fichier
+
+Votre fichier contient une ligne par personne, ou par unité indépendante, et une colonne par variable. La première ligne donne les noms.
+
+```
+Méthode;Horaire;Lecture;Écriture
+Exposé;Matin;12,5;14,0
+Exposé;Soir;11,0;13,5
+Atelier;Matin;13,5;15,0
+Atelier;Soir;14,0;12,5
+```
+
+- Il faut deux ou trois **facteurs**, de deux à quatre modalités chacun. Toutes les combinaisons doivent être observées.
+- Il faut de deux à six **variables dépendantes** numériques, mesurées sur chaque personne.
+- Laissez une case vide pour une valeur manquante. N’inscrivez jamais 99 ou −1, que l’app prendrait pour une note.
+- Dans Excel, choisissez **Enregistrer sous**, puis un format **CSV**. L’app reconnaît le séparateur et la virgule décimale.
+
+### Importer et vérifier
+
+![Le panneau de gauche après l’importation d’un fichier.](../captures/importation.png){#fig-app-import .capture width=36%}
+
+1. Dans **Données**, choisissez **Fichier CSV**, puis **Parcourir…**. Pour un premier essai, cliquez plutôt sur **Charger l’exemple fourni**.
+2. Lisez la ligne verte : le nombre de lignes, le séparateur et la décimale doivent correspondre à votre fichier (@fig-app-import).
+3. Choisissez vos facteurs, dans l’ordre où vous voulez les lire, puis vos VD.
+4. Ouvrez **Explorer → Données** et vérifiez les effectifs et l’ordre de grandeur des moyennes.
+
+::: {.callout-important title="Trois pièges fréquents"}
+- **L’ordre des modalités est alphabétique.** Ici, Atelier passe avant Exposé, et l’app calcule Exposé moins Atelier. Pour imposer un ordre, nommez les modalités « 1 Exposé » et « 2 Atelier ».
+- **Une échelle de 1 à 4 est prise pour un facteur.** L’app propose comme facteur toute colonne qui a de deux à quatre valeurs différentes, et comme VD les colonnes numériques qui en ont davantage.
+- **Une ligne incomplète est retirée en entier.** L’app annonce combien. Demandez-vous pourquoi ces valeurs manquent (@sec-desequilibre).
+:::
+
+L’application convient aux plans où chaque personne appartient à une seule cellule. Des mesures répétées sur les mêmes personnes ou des classes entières réparties dans les conditions demandent un autre modèle (chapitres [-@sec-etude] et [-@sec-postulats]).
+
+## Quand l’app affiche un message
+
+| Message | Ce qu’il faut faire |
+|:-----------------------------|:--------------------------------------------------------|
+| Combinaison sans observation | Une cellule du plan est vide. Regroupez des modalités, si cela garde un sens, ou retirez un facteur. |
+| Le test M de Box n’est pas calculable | Une cellule contient trop peu de personnes pour le nombre de VD, ou sa matrice est singulière. Lisez laquelle dans le message. |
+| L’approximation n’est pas assez fiable | Les cellules sont petites. Ne concluez rien du M de Box et regardez les graphiques. |
+| Des VD sont redondantes | Une VD se calcule à partir des autres, comme un total. Retirez-la. |
+| Attention à Roy | La valeur p de Roy est une borne inférieure. Fiez-vous aux trois autres critères. |
+| Type II et interactions | L’effet choisi fait partie d’une interaction que le type II laisse de côté. Si elle est détectée, décrivez les effets simples. |
+| Moins de deux colonnes numériques reconnues | La décimale a été mal lue. Corrigez-la dans **Format du fichier**. |
+
+: {tbl-colwidths="[34,66]"}
+
+## Garder une trace
+
+**Données CSV** enregistre les données analysées. **Rapport HTML** réunit les résultats dans un seul fichier, que l’on peut ouvrir sans l’application. Dans **Rédaction**, un bouton exporte votre texte et le modèle. Notez à part la graine et le type de sommes de carrés : un lecteur en aura besoin pour refaire l’analyse.
+
+```{=latex}
+\endgroup
+```

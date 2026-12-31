@@ -1,0 +1,109 @@
+# Rédiger pour deux lecteurs {#sec-redaction}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+pB <- pil(etude, "B"); mB <- marges(etude, "B")$M
+```
+
+::: {.callout-tip title="Objectifs du chapitre"}
+- Rédiger un compte rendu qu’un collègue pourrait vérifier.
+- Transformer les mêmes résultats en recommandation pour une décision.
+- Repérer dans un texte les affirmations qui dépassent les données.
+:::
+
+::: {.callout-important title="Idée centrale"}
+Un bon compte rendu répond à deux questions : qu’avez-vous fait, et qu’est-ce que cela change ? Le premier lecteur a besoin de la statistique, la seconde a besoin des points, du contexte et de l’incertitude.
+:::
+
+Dans **Rédaction**, écrivez votre propre texte avant de révéler le modèle. Utilisez le plan complet. Votre premier lecteur veut pouvoir refaire l’analyse. Votre seconde lectrice doit décider dans quelles classes essayer les exercices.
+
+## Exemple de compte rendu scientifique
+
+Nous avons comparé les profils de compréhension et de rédaction de 160 étudiants fictifs répartis en quatre groupes de 40. Le plan croisait la méthode d’enseignement et le moment de la rétroaction. Nous avons retenu la trace de Pillai et un seuil nominal de 5 % par effet.
+
+L’interaction entre méthode et rétroaction a été détectée, V = 0,064, F(2, 155) = 5,29, p = 0,006, η² partiel multivarié = 0,064. Les effets principaux de la méthode (V = 0,060, p = 0,008) et de la rétroaction (V = 0,064, p = 0,006) résument des écarts qui varient selon la condition.
+
+Sous rétroaction immédiate, les exercices étaient associés à des moyennes supérieures de 7,80 points en compréhension et de 9,93 points en rédaction. La comparaison multivariée des méthodes était significative dans cette condition (p ajustée de Holm < 0,001). Sous rétroaction différée, les écarts correspondants étaient de +2,18 et −0,93 point (p ajustée = 0,425).
+
+## Réponse à la responsable
+
+Les résultats justifient d’essayer en priorité les exercices dans les classes où une rétroaction immédiate est possible. Les deux écarts observés y dépassent le repère de cinq points. Comme le montre le @sec-suivis, les données restent compatibles avec un gain inférieur à cinq points en compréhension.
+
+::: {.callout-tip title="Autoévaluation"}
+Avez-vous identifié le sens des contrastes, les deux notes, la famille corrigée et le caractère fictif des observations ? Joignez le tableau du @sec-etude. Soulignez les phrases qui dépasseraient les données si les groupes provenaient de classes intactes.
+:::
+
+## Atelier de révision d’un compte rendu
+
+Voici le brouillon d’une équipe qui vient de découvrir le tableau des tests. Avant de lire les annotations, relevez les mots qui vous obligeraient à demander une justification.
+
+> « Les exercices sont supérieurs à l’exposé (p = 0,008). La rétroaction différée n’a aucun effet puisque p = 0,425. Le test de Box confirme que les groupes sont identiques. La méthode explique 6,4 % du rendement. Nous recommandons donc les exercices dans tous les cours. »
+
+### Quatre questions à poser aux auteurs
+
+**Quelle comparaison soutient le mot « supérieurs » ?** La valeur de 0,008 concerne le profil marginal de la méthode. Elle ne garantit un gain ni sur chaque note ni dans chaque condition. Ajoutez le résultat de l’interaction et les écarts orientés.
+
+**Que compare la valeur 0,425 ?** Elle compare les méthodes lorsque la rétroaction est différée. Pour examiner le changement de moment sous une méthode donnée, il faut changer de décomposition. Relisez le tableau du @sec-interactions.
+
+**Qu’a évalué Box ?** L’homogénéité des matrices de covariance. Le résultat ne démontre ni leur égalité exacte ni celle des moyennes. Les mots « aucune hétérogénéité détectée » indiquent ce que permet le test.
+
+**À quel effet appartient 0,064 ?** L’indice multivarié arrondi de l’interaction vaut 0,064. Celui de la méthode vaut environ 0,060. Aucun des deux ne représente directement une proportion du rendement global des étudiants.
+
+### Version destinée au comité
+
+« Nous proposons un essai dans les cours où les commentaires peuvent être immédiats. Dans ce contexte, l’écart estimé en rédaction est de 9,93 points en faveur des exercices. L’intervalle individuel à 95 % va de 5,28 à 14,57 points. Avec des commentaires différés, l’écart estimé est de −0,93 point et demeure incertain. »
+
+::: {.callout-tip title="Relecture"}
+Masquez les tableaux. Demandez à un collègue de retrouver, à partir du seul texte, les deux groupes comparés, la réponse mesurée et le contexte auquel la recommandation s’applique.
+:::
+
+::: {.callout-note title="🖥️ Dans l’application"}
+Dans **Rédaction**, votre texte vient toujours en premier. Le modèle n’apparaît qu’après avoir cliqué sur **Comparer au modèle**. La liste de la @fig-app-grille vous aide ensuite à relire votre propre texte. Elle vaut aussi pour les articles des autres.
+:::
+
+![La grille de relecture de l’application.](../captures/redaction-grille.png){#fig-app-grille .capture width=78%}
+
+## Laboratoire
+
+Gardez l’étude guidée complète, ouvrez **Rédaction** et choisissez l’effet **Rétroaction** en haut de la page.
+
+1. Rédigez un paragraphe de quatre phrases au plus sur l’effet principal de la rétroaction.
+2. Cliquez sur **Comparer au modèle**, puis cochez les éléments de la grille que contient votre texte.
+3. Ajoutez la phrase qui empêchera un lecteur de croire que la rétroaction immédiate convient partout.
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Voici un texte possible.
+
+« En moyenne sur les deux méthodes, le profil des notes différait selon le moment de la rétroaction, V = `r v(pB$Valeur)`, F(2, 155) = `r v(pB$F_approx, 2)`, p = `r v(pB$p)`. La compréhension moyenne passait de `r v(mB[1, 1], 2)` à `r v(mB[2, 1], 2)` avec une rétroaction immédiate. La rédaction restait presque inchangée, de `r v(mB[1, 2], 2)` à `r v(mB[2, 2], 2)`. Cette stabilité est trompeuse : l’interaction montre une baisse de 5,55 points avec l’exposé et une hausse de 5,30 points avec les exercices. »
+
+La dernière phrase répond à la troisième consigne.
+:::
+
+::: {.callout-important title="À retenir"}
+- Le compte rendu nomme le plan, l’effectif, le critère, les degrés de liberté et la valeur p.
+- Il donne le sens et la taille des écarts, dans leurs unités.
+- Il précise la famille de comparaisons qui a été corrigée.
+- La recommandation tient au contexte où l’écart a été observé.
+- « Aucun effet détecté » ne veut pas dire « aucun effet ».
+:::
+
+## Quiz
+
+1. Reformulez : « La méthode n’a aucun effet sous rétroaction différée (p = 0,425). »
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Par exemple : « Sous rétroaction différée, nous n’avons pas détecté de différence entre les méthodes (p ajustée = 0,425). Les écarts estimés étaient de +2,18 et −0,93 point. » On ajouterait les intervalles.
+:::
+
+2. Un résumé annonce un effet « hautement significatif », sans autre précision. Que manque-t-il à la personne qui doit décider ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Le sens et la taille de l’écart en points, son intervalle, et le contexte où il a été observé. Une petite valeur p ne dit pas qu’un écart est utile.
+:::
+
+3. Pourquoi rappeler que les données sont fictives, même dans un exercice ?
+
+::: {.callout-tip collapse="true" title="Réponse"}
+Parce qu’un compte rendu circule. Sans cette mention, un lecteur pourrait citer ces nombres comme des résultats sur l’enseignement.
+:::

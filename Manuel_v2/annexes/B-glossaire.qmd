@@ -1,0 +1,79 @@
+# Glossaire {#sec-glossaire}
+
+**Cellule.** Groupe défini par une combinaison des modalités de tous les facteurs. Voir le @sec-etude.
+
+**Centroïde.** Point dont les coordonnées sont les moyennes d’un groupe sur toutes les variables dépendantes. Le manuel l’appelle aussi le centre du groupe. Voir le @sec-vecteurs.
+
+**Contraste.** Combinaison de moyennes dont les coefficients totalisent zéro. Une différence de différences en est un exemple.
+
+**Correction de Holm.** Procédure qui ajuste une famille de valeurs p en les traitant de la plus petite à la plus grande. Elle limite le risque de commettre au moins une fausse alerte dans la famille. Voir le @sec-suivis.
+
+**Corrélation canonique.** Racine carrée de λ/(1 + λ). Elle exprime la force d’une dimension discriminante entre 0 et 1. Voir le @sec-dimensions.
+
+**Corrélation de structure.** Corrélation entre une variable dépendante et le score obtenu sur une dimension discriminante. Voir le @sec-dimensions.
+
+**Covariance.** Moyenne ajustée des produits d’écarts aux centres respectifs. Son échelle dépend des unités des deux mesures. Voir le @sec-covariances.
+
+**Degrés de liberté.** Nombre d’informations indépendantes disponibles pour estimer une quantité. Dans l’étude guidée, il reste 160 − 4 = 156 degrés de liberté pour l’erreur.
+
+**Dimension discriminante.** Combinaison des variables dépendantes qui sépare le mieux les groupes par rapport à leur dispersion interne. Voir le @sec-dimensions.
+
+**Effet principal.** Comparaison d’un facteur résumée sur les autres facteurs selon une règle de pondération à préciser.
+
+**Effet simple.** Comparaison d’un facteur lorsque les modalités d’un ou de plusieurs autres facteurs sont fixées. Voir le @sec-decomposition.
+
+**Erreur de type I.** Rejet d’une hypothèse nulle vraie, ou fausse alerte. Le seuil de 5 % fixe son risque lorsque les postulats sont respectés. Voir le @sec-puissance.
+
+**Erreur de type II.** Non-rejet d’une hypothèse nulle fausse, ou effet manqué. Son risque vaut 1 moins la puissance. Voir le @sec-puissance.
+
+**Erreur type.** Écart type d’une estimation d’un échantillon à l’autre. Elle mesure la précision d’une moyenne ou d’un écart, pas la dispersion des étudiants.
+
+**Estimand.** Quantité que la recherche cherche à estimer dans une population définie.
+
+**Êta carré partiel.** Part de la variation due à un effet dans le total formé par cet effet et l’erreur. Les autres effets n’entrent pas dans le dénominateur. Voir le @sec-suivis.
+
+**Facteur fixe.** Facteur dont les modalités ont été choisies pour elles-mêmes. Les conclusions portent sur ces modalités.
+
+**Graine.** Nombre qui fixe le point de départ d’un générateur aléatoire. La même graine et les mêmes réglages redonnent les mêmes données.
+
+**Interaction.** Variation d’un contraste selon le contexte défini par un autre facteur. Voir le @sec-interactions.
+
+**Intervalle de confiance.** Intervalle calculé par une méthode qui contient la vraie valeur dans une proportion fixée des échantillons, par exemple 95 %.
+
+**M de Box.** Test de l’égalité des matrices de covariance entre les cellules. Voir le @sec-postulats.
+
+**Matrice E.** Sommes des carrés et des produits des résidus. Elle mesure la variation à l’intérieur des cellules. Voir le @sec-matrices.
+
+**Matrice H.** Sommes des carrés et des produits associées à une hypothèse. Chaque effet a la sienne. Voir le @sec-matrices.
+
+**Matrice singulière.** Matrice carrée qui ne possède pas d’inverse. Des colonnes parfaitement dépendantes en sont une cause.
+
+**Modalité.** Une des valeurs d’un facteur. La rétroaction a deux modalités, différée et immédiate.
+
+**Plan équilibré.** Plan dont toutes les cellules contiennent le même nombre d’observations.
+
+**Profil moyen.** Ensemble ordonné des moyennes des variables dépendantes pour une condition.
+
+**Puissance.** Probabilité de rejeter l’hypothèse nulle pour une alternative et un plan spécifiés. Voir le @sec-puissance.
+
+**Racine caractéristique.** Rapport entre la variation associée à un effet et la variation résiduelle, le long d’une dimension discriminante. Voir le @sec-criteres.
+
+**Région de confiance.** Généralisation de l’intervalle de confiance à plusieurs écarts à la fois. Avec deux notes, c’est une ellipse. Voir le @sec-suivis.
+
+**Résidu.** Différence entre une valeur observée et sa prédiction par le modèle.
+
+**Sommes de carrés de types I, II et III.** Trois façons d’attribuer la variation que des facteurs se partagent quand les cellules sont inégales. Voir le @sec-desequilibre.
+
+**T² de Hotelling.** Extension du t de Student à plusieurs variables dépendantes. Il compare deux profils moyens. Voir le @sec-decomposition.
+
+**Trace de Pillai.** Somme des λ/(1 + λ), où les λ sont les racines d’un effet. Une grande valeur est favorable à un effet. Voir le @sec-criteres.
+
+**Unité indépendante.** Personne ou groupe affecté à une condition sans que ses résultats dépendent de ceux des autres unités.
+
+**Valeur p.** Sous l’hypothèse nulle et les suppositions du modèle, probabilité d’une statistique au moins aussi extrême que celle observée dans le sens du test.
+
+**Variable dépendante (VD).** Mesure dont on étudie la variation. Un même étudiant fournit ici deux réponses.
+
+**Vecteur d’écarts.** Différence entre deux profils moyens, calculée note par note. Voir le @sec-vecteurs.
+
+**Wilks, Hotelling-Lawley et Roy.** Trois autres façons de résumer les racines d’un effet. Elles concordent avec Pillai lorsqu’il n’y a qu’une racine. Voir le @sec-criteres.

@@ -1,0 +1,60 @@
+# Corrigés des études de cas {#sec-corriges-ateliers}
+
+```{r}
+#| include: false
+source("_common.R", encoding = "UTF-8")
+present <- donnees[donnees$Abandon == "Non", ]
+types <- lapply(c("I", "II", "III"), function(t) analyser_etude(present, t))
+brut <- marges(types[[1]], "A")$brut
+ec <- rbind(brut[2, ] - brut[1, ], t(sapply(types[2:3], function(o) { M <- moyennesEffet(o, "A")$M; M[2, ] - M[1, ] })))
+```
+
+Les réponses aux questions « À vous », aux laboratoires et aux quiz se trouvent dans les chapitres, sous forme repliée. Cette annexe porte sur les cas du @sec-cas.
+
+## Cas A · Un comité pressé
+
+Voici une réponse possible en quatre phrases.
+
+« Les données montrent que l’avantage des exercices dépend du moment de la rétroaction. Lorsqu’elle est immédiate, les exercices sont associés à 9,93 points de plus en rédaction. Lorsqu’elle est différée, l’écart estimé est de −0,93 point et son sens reste incertain. Ces données viennent d’une seule étude et ne permettent pas de recommander les exercices dans tous les cours. »
+
+La @fig-profils convient à la réunion. Elle fait voir le changement de sens sans demander de lire une valeur p.
+
+## Cas B · Deux analystes, deux conclusions
+
+```{r}
+tableau(data.frame(Type = c("I", "II", "III"), `Ce qui est comparé` = c("Moyennes brutes, méthode entrée en premier", "Moyennes ajustées du modèle sans interaction", "Moyennes à poids égaux"),
+  Compréhension = sg(ec[, 1], 2), Rédaction = sg(ec[, 2], 2), p = sapply(types, function(o) pval(pil(o, "A")$p)), check.names = FALSE), "llrrr")
+```
+
+Les deux analystes ont les mêmes données et posent deux questions voisines. Le premier utilise le type II, le second le type III. Les écarts estimés diffèrent de moins d’un demi-point. Les valeurs p tombent de part et d’autre de 0,05, ce qui ne suffit pas à opposer leurs conclusions.
+
+Joignez les effectifs des quatre cellules à ce tableau. Comparez ensuite les caractéristiques initiales et les motifs d’abandon par cellule. Quinze des 27 absents viennent de la même condition, les exercices avec rétroaction différée. C’est la première chose à éclaircir.
+
+## Cas C · Concevoir la suite
+
+Sous le modèle normal à covariances communes et sans effet, 25 rejets sur 500 sont attendus en moyenne au seuil de 5 %. Avec une interaction triple, comparez les interactions doubles aux deux horaires. Les réponses numériques dépendent de l’amplitude retenue. Une conclusion reproductible précise cette amplitude.
+
+### Sensibilité du plan à trois facteurs
+
+Voici les résultats obtenus pour la ligne A × B × C avec la graine 2026. Gardez les 40 observations par cellule dans les cinq expériences. Les valeurs concernent le simulateur et les réglages du @sec-puissance.
+
+| Scénario | Rejets sur 500 | Fréquence |
+|:--|--:|--:|
+| Référence | 426 | 85,2 % |
+| Amplitude de 0,10 | 242 | 48,4 % |
+| Corrélation de 0,70 | 371 | 74,2 % |
+| Signes alternés | 494 | 98,8 % |
+| Contrôle sans effet | 26 | 5,2 % |
+
+Un plan retenu pour un effet d’amplitude 0,15 risque de laisser passer environ une fois sur deux un effet d’amplitude 0,10. Avec les signes alternés, les deux notes varient en sens contraire sous l’effet, alors que le bruit résiduel les fait plutôt évoluer ensemble. C’est la flèche orange de la @fig-ellipses.
+
+## Cas D · Immédiate moins différée
+
+| Méthode | Réponse | Écart | IC individuel à 95 % |
+|:--|:--|--:|:--|
+| Exposé | Compréhension | +2,075 | −2,87 à +7,02 |
+| Exposé | Rédaction | −5,550 | −10,20 à −0,90 |
+| Exercices | Compréhension | +7,700 | +2,75 à +12,65 |
+| Exercices | Rédaction | +5,300 | +0,65 à +9,95 |
+
+**Note au comité.** Nous essayerions la plateforme dans les cours avec exercices. Les commentaires immédiats y sont associés à un avantage moyen de 5,3 points en rédaction et de 7,7 points en compréhension. Le gain en rédaction pourrait toutefois être inférieur aux cinq points visés. Avec les exposés, la rédaction baisse en moyenne de 5,55 points. Nous suivrions les deux notes et les abandons avant d’étendre la plateforme.
